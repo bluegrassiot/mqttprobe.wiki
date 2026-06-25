@@ -1,6 +1,6 @@
-# Demo Mode
+# Emulation
 
-MQTTProbe includes a built-in Sparkplug B emulator that lets you explore the app without any external MQTT clients or brokers. It generates realistic Sparkplug B traffic with configurable nodes, devices, and metrics.
+MQTTProbe includes a built-in Sparkplug B emulator that lets you explore the app without any external MQTT clients. It generates realistic Sparkplug B traffic with configurable nodes, devices, and metrics.
 
 ## Getting Started
 
