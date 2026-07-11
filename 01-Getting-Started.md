@@ -1,17 +1,18 @@
 # Getting Started
 
-MQTTProbe is a cross-platform MQTT monitoring and testing tool. It supports live topic browsing, payload inspection, subscriptions, publishing, Sparkplug B emulation, and multi-connection support.
+MQTTProbe is a cross-platform MQTT monitoring and testing tool. It supports live topic browsing, payload inspection, subscriptions, publishing, and Sparkplug B emulation.
 
 ## Platform Support
 
 | Platform | How it runs |
 |----------|-------------|
 | Web browser | Blazor Server — self-host on any machine or server |
-| Docker | Official `docker-compose.yml` included |
-| iOS | MAUI app (built from source on macOS) |
+| Docker | Official `docker-compose.yml` included and on dockerhub |
+| iOS | MAUI app (Coming soon...) |
 | Android | MAUI app |
 | Windows desktop | MAUI app |
-| macOS | MAUI app (built from source on macOS) |
+| macOS | MAUI app |
+| Linux desktop | Photino.NET app |
 
 ## Prerequisites
 
@@ -59,11 +60,10 @@ MqttProbe.slnx
 ├── src/
 │   ├── MqttProbe.Shared          # Blazor components, models, services (shared by all hosts)
 │   ├── MqttProbe.Web             # ASP.NET Core web host (web + Docker)
-│   └── MqttProbe.Maui            # .NET MAUI host (iOS, Android, Windows)
+│   ├── MqttProbe.Maui            # .NET MAUI host (iOS, Android, Windows)
+    └── MqttProbe.Desktop         # Photino.NET host (Linux)
 └── tests/
     ├── MqttProbe.Tests              # NUnit + bUnit unit & component tests
-    ├── MqttProbe.IntegrationTests   # Testcontainers integration tests
-    └── MqttProbe.E2ETests           # Playwright end-to-end tests
 ```
 
 ## Key Libraries
@@ -98,10 +98,4 @@ dotnet test
 
 # Unit + component tests only (fast, no external dependencies)
 dotnet test tests/MqttProbe.Tests
-
-# Integration tests (requires Docker for Testcontainers)
-dotnet test tests/MqttProbe.IntegrationTests
-
-# E2E tests (requires Docker + Playwright browsers)
-dotnet test tests/MqttProbe.E2ETests
 ```
