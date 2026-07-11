@@ -21,6 +21,8 @@ Each one subscribes to `spBv1.0/#` on connect. Client IDs are generated per inst
 3. Fill in the settings (see tables below).
 4. Click **Connect**. If the connection is not saved yet, you will be asked whether to save it.
 
+![The Setup Connection dialog with the HiveMQ seed connection selected, showing the Transport tab](images/connection-setup-transport.png)
+
 ## Connection settings
 
 ### Identity
@@ -86,6 +88,8 @@ If MQTTProbe and the broker run in the same Docker network, set Host to the Comp
 | Failed | The last connection attempt did not succeed. |
 
 ## Subscriptions
+
+![The Subscriptions panel with quick-subscribe chips and the active topic filters](images/subscriptions.png)
 
 - Up to 500 subscriptions per connection.
 - All subscriptions use QoS 1 (at least once delivery).

@@ -37,6 +37,8 @@ The payload view shows resolved alias names when the mapping is known from a bir
 
 The Nodes view is a live picture of your Sparkplug B topology.
 
+![The Sparkplug Nodes view with an online node selected, showing its metrics table and devices](images/sparkplug-nodes-view.png)
+
 **Layout:**
 
 - **Left panel:** Nodes grouped by Group ID.
@@ -81,6 +83,8 @@ If a node is in the **Stale** state, a **Request Rebirth** button appears in the
 MQTTProbe also watches for data on nodes that are not Online and can request rebirth automatically. There is a 30-second cooldown between automatic rebirth requests for the same node.
 
 ## Payload format detection
+
+![Message Details showing a decoded Sparkplug B NBIRTH payload with metric names and aliases](images/payload-viewer.png)
 
 When MQTTProbe opens a message in the payload browser, it detects the format in this order:
 

@@ -2,6 +2,8 @@
 
 MQTTProbe helps you monitor and test MQTT brokers. Browse live topics, inspect payloads, subscribe and publish, and work with Sparkplug B (decode plus a built-in emulator).
 
+![The MQTTProbe message browser showing live Sparkplug B traffic from a public broker](images/message-browser.png)
+
 You can install a desktop or Android build from GitHub Releases, run it in Docker, or use a self-hosted web binary. iOS is not in the App Store yet.
 
 ## Features

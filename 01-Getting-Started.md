@@ -14,6 +14,12 @@ MQTTProbe is an MQTT monitoring and testing tool. You can browse live topics, in
 | Docker | Compose files and Docker Hub image |
 | Web (self-hosted) | Prebuilt Blazor binaries on [Releases](https://github.com/bluegrassiot/mqttprobe/releases) |
 
+## Desktop and mobile layouts
+
+MQTTProbe adapts to your screen size. On desktop-sized windows, the panels (Browser, Nodes, Charts, Subscriptions, Publish, Emulation, Settings) appear as tabs across the top. On phones and narrow windows, navigation moves to a bar at the bottom of the screen, and panels like the topic tree collapse behind buttons. The screenshots in this wiki mostly show the desktop layout, but the same features are available on both.
+
+<img src="images/mobile-browser.png" width="320" alt="MQTTProbe on a phone-sized screen, with navigation in a bottom bar">
+
 ## Quick start: download (recommended)
 
 For most people, the quickest path is to grab a release and run it. You do not need the .NET SDK or Docker for desktop and Android builds.
@@ -58,6 +64,8 @@ If MQTTProbe and the broker are on the same Docker network, set Host to the brok
 2. On first launch you go to `/Setup`.
 3. Create an admin username and password.
 4. Open **Connections**, add a broker, and connect.
+
+![The Setup Connection dialog shown when MQTTProbe is not connected to a broker](images/setup-connection-dialog.png)
 
 For TLS, WebSocket, subscriptions, and secrets, continue with [Connection Setup](02-Connection-Setup).
 

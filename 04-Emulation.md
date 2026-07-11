@@ -8,6 +8,8 @@ Pick a broker connection first. You can use a real broker, the Docker Mosquitto 
 
 Emulator settings are saved per connection. If you disconnect, all running emulators for that connection stop automatically.
 
+![The Emulation panel with several configured Sparkplug B nodes and a high-throughput warning](images/emulation-panel.png)
+
 ## Two node types
 
 ### Sparkplug B
