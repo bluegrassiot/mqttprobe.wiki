@@ -1,47 +1,63 @@
 # Docker Deployment
 
-MQTTProbe runs in Docker for easy team access. Official images are published to Docker Hub.
+MQTTProbe has an official Docker image on Docker Hub. Use Docker when you want MQTTProbe on a server, for shared team access, or alongside other containers.
 
-## Quick Start (Localhost)
+## Quick start
 
 ```bash
 docker compose up -d
 ```
 
 This starts:
+
 - **MQTTProbe** on `http://localhost:8080`
-- **Mosquitto broker** (optional) on port `1883`
+- **Mosquitto broker** with listeners on ports 1883 (plain), 8883 (TLS), 9001 (WebSocket), and 9002 (secure WebSocket)
 
-Open `http://localhost:8080` in your browser and complete the first-run setup.
+The Mosquitto section is included for local evaluation with `allow_anonymous` set to true. Remove or replace it if you already have a broker.
 
-## Production Deployment (TLS)
+Open `http://localhost:8080` in your browser and complete first-run setup.
 
-For production use with TLS encryption via Caddy reverse proxy:
+## Connect on the same Docker network
 
-### 1. Configure Environment
+When MQTTProbe and your broker are on the same Docker network, MQTTProbe can reach the broker by service name. You do not need to publish the broker port to the host.
+
+1. Both containers need to be on the same user-defined network. The included Compose files already put MQTTProbe and Mosquitto on `mqttprobe-net`.
+2. In MQTTProbe, create a connection and set **Host** to the broker's Compose service name (for example `mosquitto`), not `localhost`.
+3. Use the broker's internal port (typically `1883` for plain MQTT).
+
+Publishing broker ports to the host (like `1883:1883`) is only needed when clients outside Docker connect to the broker.
+
+For external brokers not in the same Compose stack, use a hostname or IP the container can resolve.
+
+## Access from other machines and TLS
+
+The quick-start Compose file maps port 8080 to the host. That is enough for local testing, but not for other machines on your LAN. MQTTProbe's authentication cookie is secure by default, which means browsers will only send it over HTTPS.
+
+The production Compose file (`docker-compose.prod.yml`) solves this by putting Caddy in front of MQTTProbe:
+
+1. Copy the environment file and set your hostname:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and set `MQTTPROBE_HOST` to your server's hostname or IP address:
+Edit `.env`:
 
 ```
 MQTTPROBE_HOST=mqtt.example.com
 ```
 
-### 2. Start Services
+2. Start the production stack:
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d
 ```
 
 This starts:
-- **MQTTProbe** on internal port 8080
-- **Caddy** reverse proxy on ports 80 and 443 (auto-TLS)
-- **Mosquitto** broker with 4 listeners (1883, 8883, 9001, 9002)
 
-### 3. Trust the Caddy Certificate (Optional)
+- **MQTTProbe** on internal port 8080
+- **Caddy** reverse proxy on ports 80 and 443 with automatic TLS
+- **Mosquitto** broker with the same four listeners (1883, 8883, 9001, 9002)
 
 Caddy uses a self-signed certificate by default. To trust it on client machines:
 
@@ -49,13 +65,16 @@ Caddy uses a self-signed certificate by default. To trust it on client machines:
 # Export the Caddy root CA
 docker compose -f docker-compose.prod.yml cp caddy:/data/caddy/pki/authorities/local/root.crt caddy-root.crt
 
-# Import into your OS trust store
 # Windows: double-click and install to Trusted Root Certification Authorities
 # macOS: security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain caddy-root.crt
 # Linux: sudo cp caddy-root.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates
 ```
 
-## Docker Commands
+The production Compose file also sets `AllowedHosts` from `MQTTPROBE_HOST` and configures forwarded headers for the Caddy network.
+
+If you use your own reverse proxy instead of Caddy, make sure it terminates TLS, sets `AllowedHosts` to include your hostname, and supports WebSocket upgrade for Blazor Server's SignalR connections.
+
+## Common commands
 
 ```bash
 # Start services
@@ -77,17 +96,18 @@ docker compose -f docker-compose.prod.yml up -d
 docker compose -f docker-compose.prod.yml up --build -d
 ```
 
-## Environment Variables
+## Environment variables
+
+These are the variables used by the Compose files.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `ASPNETCORE_HTTP_PORTS` | `8080` | HTTP listen port (set in Dockerfile) |
-| `ASPNETCORE_ENVIRONMENT` | `Production` | ASP.NET Core environment |
-| `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT` | `false` | Enable ICU globalization |
-| `MQTTPROBE_HOST` | `localhost` | Hostname for Caddy TLS certificate |
-| `AllowedHosts` | `localhost;127.0.0.1;[::1]` | Allowed Host headers |
+| `MQTTPROBE_HOST` | `localhost` | Hostname for the Caddy TLS certificate and AllowedHosts |
+| `ASPNETCORE_HTTP_PORTS` | `8080` | HTTP listen port (set in the Dockerfile) |
 
-## Data Persistence
+The container also sets `ASPNETCORE_ENVIRONMENT=Production`, enables ICU globalization, and configures forwarded headers for the Caddy network subnet.
+
+## Data persistence
 
 Configuration is stored in a Docker named volume `mqttprobe-config` mounted at `/app/config`:
 
@@ -104,66 +124,9 @@ To back up your configuration:
 docker compose cp mqttprobe:/app/config ./backup
 ```
 
-## Dockerfile Details
+## WSL2 and Docker Desktop
 
-- **Base image:** `mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.23` (~130 MB)
-- **Non-root user:** Runs as `appuser` (uid 1000)
-- **Health check:** `wget -q -O - http://127.0.0.1:8080/health` (30s interval, 5s timeout, 10s start period)
-- **Multi-stage build:** SDK image for build, runtime image for deployment
-
-## Reverse Proxy Configuration
-
-### Caddy (included)
-
-The included Caddyfile (`deploy/Caddyfile`) handles TLS termination:
-
-```
-{ default_sni {$MQTTPROBE_HOST:localhost} }
-{$MQTTPROBE_HOST:localhost} {
-    tls internal
-    reverse_proxy mqttprobe:8080
-}
-```
-
-### Using Your Own Reverse Proxy
-
-If you use nginx, Traefik, or another reverse proxy:
-
-1. Point the proxy to `mqttprobe:8080`
-2. Set `AllowedHosts` environment variable to include your hostname
-3. Forward the `Host` header and `X-Forwarded-For` headers
-
-Example nginx config:
-
-```nginx
-server {
-    listen 443 ssl;
-    server_name mqtt.example.com;
-
-    ssl_certificate /path/to/cert.pem;
-    ssl_certificate_key /path/to/key.pem;
-
-    location / {
-        proxy_pass http://mqttprobe:8080;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location /hubs {
-        proxy_pass http://mqttprobe:8080;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection "upgrade";
-    }
-}
-```
-
-> **Note:** The `/hubs` location requires WebSocket upgrade support for Blazor Server SignalR connections.
-
-## WSL2 / Docker Desktop
-
-If you experience MQTTS (TLS, port 8883) connection failures on Docker Desktop for Windows, this is a known WSL2 MTU issue. The production compose file already includes:
+If MQTTS connections (port 8883) fail on Docker Desktop for Windows, it is likely a WSL2 MTU issue. The production Compose file sets the network MTU to 1400 to work around this:
 
 ```yaml
 networks:
@@ -173,11 +136,17 @@ networks:
       com.docker.network.driver.mtu: 1400
 ```
 
-## Health Check
+The quick-start Compose file does not set this. If you hit the issue there, add the same network config.
 
-The `/health` endpoint returns `200 OK` and is used by Docker's health check:
+## Health check
+
+The container runs a health check against `/health` every 30 seconds (5-second timeout, 10-second start period). You can test it yourself:
 
 ```bash
 curl http://localhost:8080/health
 # OK
 ```
+
+## Image details
+
+The image is based on `mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.23` (roughly 130 MB). It runs as a non-root user (`appuser`, uid 1000) and uses a multi-stage build.

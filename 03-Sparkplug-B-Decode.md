@@ -1,121 +1,95 @@
 # Sparkplug B Decode
 
-MQTTProbe decodes Sparkplug B messages in real time, providing a structured view of your Sparkplug B topology including nodes, devices, and metrics.
+MQTTProbe decodes Sparkplug B messages on `spBv1.0/...` topics and builds a live Nodes view that shows your topology, metrics, and device status.
 
-## Topic Format
+## Topic format
 
-Sparkplug B messages follow this topic structure:
+Sparkplug B topics follow this structure:
 
 ```
-spBv1.0/{group_id}/{message_type}/{eon_node_id}[/{device_id}]
+spBv1.0/{group_id}/{message_type}/{edge_node_id}[/{device_id}]
 ```
 
-### Message Types (Verbs)
+MQTTProbe parses the group, message type, node ID, and optional device ID from each message. `STATE` topics are ignored for topology purposes.
 
-| Verb | Sender | Description |
-|------|--------|-------------|
-| **NBIRTH** | EoN Node | Node came online — includes full metric definitions with aliases |
-| **NDEATH** | MQTT Broker (Last Will) | Node lost connection |
-| **NDATA** | EoN Node | Periodic data update (alias-referenced) |
-| **DBIRTH** | EoN Node | Field device came online |
-| **DDEATH** | EoN Node | Field device went offline |
-| **DDATA** | EoN Node | Periodic device data (alias-referenced) |
-| **NCMD** | Primary App (SCADA) | Command to EoN node (observed, not acted) |
-| **DCMD** | Primary App (SCADA) | Command to device via EoN node (observed, not acted) |
+### Message types
 
-## How It Works
+| Type | Who sends it | What it means |
+|------|--------------|---------------|
+| NBIRTH | Edge node | Node came online. Includes full metric definitions with aliases. |
+| NDEATH | Broker (last will) | Node lost connection. |
+| NDATA | Edge node | Periodic node data, often using aliases. |
+| DBIRTH | Edge node | Field device came online. |
+| DDEATH | Edge node | Field device went offline. |
+| DDATA | Edge node | Periodic device data, often using aliases. |
+| NCMD | Host app | Command to a node. You can see these in the message browser. |
+| DCMD | Host app | Command to a device. You can see these in the message browser. |
 
-### Topic Parsing
+NCMD and DCMD show up in the message browser when you are subscribed, but MQTTProbe does not act on them as a host app (except that it can send a rebirth NCMD on your behalf, described below).
 
-MQTTProbe parses incoming MQTT messages on topics starting with `spBv1.0/`:
+## Alias resolution
 
-1. Splits the topic on `/`
-2. Extracts: Group ID (segment 1), verb (segment 2), Node ID (segment 3), Device ID (segment 4, if present)
-3. Filters out `STATE` topics
+Sparkplug B uses numeric aliases to keep payloads small. Birth messages (NBIRTH, DBIRTH) teach MQTTProbe the mapping between aliases and metric names for each node and device. When later data messages send only an alias, MQTTProbe resolves the name for display.
 
-### Payload Decoding
+The payload view shows resolved alias names when the mapping is known from a birth message.
 
-The binary payload is decoded using **Google.Protobuf** (the Sparkplug B payload is Protocol Buffers encoded):
+## Sparkplug Nodes view
 
-1. Detects payload format (Sparkplug B binary, JSON, MessagePack, or plain text)
-2. Parses the protobuf payload into structured data
-3. Extracts metric values with their data types
+The Nodes view is a live picture of your Sparkplug B topology.
 
-### Data Types
+**Layout:**
 
-| Code | Type | Code | Type |
-|------|------|------|------|
-| 0 | Unknown | 11 | Boolean |
-| 1 | Int8 | 12 | String |
-| 2 | Int16 | 13 | DateTime |
-| 3 | Int32 | 14 | Text |
-| 4 | Int64 | 15 | UUID |
-| 5 | UInt8 | 16 | DataSet |
-| 6 | UInt16 | 17 | Bytes |
-| 7 | UInt32 | 18 | File |
-| 8 | UInt64 | 19 | Template |
-| 9 | Float | 20 | PropertySet |
-| 10 | Double | 21 | PropertySetList |
+- **Left panel:** Nodes grouped by Group ID.
+- **Right panel:** Details for the selected node, including a metrics table and any child devices.
 
-### Alias Resolution
+**Filters:**
 
-Sparkplug B uses numeric aliases to save bandwidth. MQTTProbe maintains an alias map per node/device:
+- A dropdown to filter by Group ID.
+- A text filter that searches on node ID (not device names).
+- A prune option to hide offline nodes from the list. They reappear when a new NBIRTH arrives.
+- You can also remove a single offline node manually.
 
-- During **NBIRTH/DBIRTH**: Aliases are learned from metric definitions
-- During **NDATA/DDATA**: Metrics can be referenced by alias instead of name
-- MQTTProbe resolves aliases back to human-readable names for display
+**Node status:**
 
-## Topology View
+| Status | What it means |
+|--------|---------------|
+| Online (green) | NBIRTH received, node is active. |
+| Offline (red) | NDEATH received or connection lost. |
+| Unknown (gray) | Neither online nor offline in the simple sense. |
+| Stale (yellow) | Never received NBIRTH, but has received data (NDATA or DDATA). MQTTProbe offers a Request Rebirth button for these nodes. |
 
-The **Sparkplug Nodes** view shows your live Sparkplug B topology:
+The view refreshes every second and also updates live as messages arrive.
 
-- **Left panel:** Nodes grouped by Group ID
-- **Right panel:** Selected node details with metrics table and device accordion
+**Metrics table columns:**
 
-### Node Status
-
-| Status | Meaning |
+| Column | Content |
 |--------|---------|
-| **Online** (green) | Node has sent NBIRTH and is active |
-| **Offline** (red) | Node has sent NDEATH or lost connection |
-| **Unknown** (gray) | Node has data but no NBIRTH received yet |
-| **Stale** (yellow) | Node has received data but never sent a birth certificate |
+| Name | Metric name |
+| Data Type | Common type label (Int32, Float, String, Boolean, etc.) |
+| Value | Current value. Float and double values are shown to 4 decimal places. |
+| Alias | Numeric alias, if used. |
+| Last Updated | Timestamp of the most recent value. |
 
-### Features
+## Rebirth
 
-- **Group filter:** Filter nodes by Group ID
-- **Text filter:** Search nodes and devices by name
-- **Prune offline nodes:** Remove offline nodes from the view
-- **Request Rebirth:** Send an NCMD rebirth request to a node (30-second cooldown between requests)
-- **Real-time updates:** Topology refreshes every 1 second
-
-### Metrics Table
-
-For each node or device, the metrics table shows:
-
-- **Name:** Metric name
-- **Data Type:** Sparkplug B data type
-- **Value:** Current metric value (floats formatted to 4 decimal places)
-- **Last Updated:** Timestamp of last received value
-
-## Rebirth Command
-
-You can request a node to send a new NBIRTH by clicking **Request Rebirth** in the node detail panel. This publishes:
+If a node is in the **Stale** state, a **Request Rebirth** button appears in the node detail panel. Clicking it publishes an NCMD that asks the node to send a fresh NBIRTH:
 
 - **Topic:** `spBv1.0/{groupId}/NCMD/{nodeId}`
-- **Payload:** Boolean metric `Node Control/Rebirth` = `true`
-- **Cooldown:** 30 seconds between requests
+- **Metric:** `Node Control/Rebirth` set to true
+- **QoS:** 1
 
-## Payload Format Detection
+MQTTProbe also watches for data on nodes that are not Online and can request rebirth automatically. There is a 30-second cooldown between automatic rebirth requests for the same node.
 
-MQTTProbe automatically detects payload formats in this order:
+## Payload format detection
 
-1. **Empty** — No payload
-2. **Sparkplug B** — Topic starts with `spBv1.0/`
-3. **MessagePack** — MessagePack binary format
-4. **Binary** — Non-UTF8 content
-5. **JSON** — JSON object/array
-6. **XML** — XML declaration or tags
-7. **Hex** — Hex-encoded string
-8. **Base64** — Base64-encoded string
-9. **Plain Text** — Everything else
+When MQTTProbe opens a message in the payload browser, it detects the format in this order:
+
+1. Empty (no payload)
+2. Sparkplug B (topic starts with `spBv1.0/`)
+3. MessagePack
+4. Binary (non-UTF8 content)
+5. JSON
+6. XML
+7. Hex
+8. Base64
+9. Plain text

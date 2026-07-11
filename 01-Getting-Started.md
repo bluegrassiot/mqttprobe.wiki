@@ -1,101 +1,74 @@
 # Getting Started
 
-MQTTProbe is a cross-platform MQTT monitoring and testing tool. It supports live topic browsing, payload inspection, subscriptions, publishing, and Sparkplug B emulation.
+MQTTProbe is an MQTT monitoring and testing tool. You can browse live topics, inspect payloads, subscribe and publish, and decode or emulate Sparkplug B traffic.
 
-## Platform Support
+## Platform support
 
 | Platform | How it runs |
 |----------|-------------|
-| Web browser | Blazor Server — self-host on any machine or server |
-| Docker | Official `docker-compose.yml` included and on dockerhub |
-| iOS | MAUI app (Coming soon...) |
-| Android | MAUI app |
-| Windows desktop | MAUI app |
-| macOS | MAUI app |
-| Linux desktop | Photino.NET app |
+| Windows desktop | MAUI app from Releases |
+| macOS | MAUI app from Releases |
+| Linux desktop | Photino app from Releases |
+| Android | MAUI APK from Releases (sideload) |
+| iOS | Not available yet (App Store release pending; no sideload) |
+| Docker | Compose files and Docker Hub image |
+| Web (self-hosted) | Prebuilt Blazor binaries on [Releases](https://github.com/bluegrassiot/mqttprobe/releases) |
 
-## Prerequisites
+## Quick start: download (recommended)
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (version 10.0.301 or later)
-- Docker (optional, for containerized deployment)
+For most people, the quickest path is to grab a release and run it. You do not need the .NET SDK or Docker for desktop and Android builds.
 
-## Quick Start — Web Host
+1. Open the latest release: [github.com/bluegrassiot/mqttprobe/releases](https://github.com/bluegrassiot/mqttprobe/releases)
+2. Download the file for your platform:
+
+| Platform | Artifact | Notes |
+|----------|----------|-------|
+| Windows | `mqttprobe-windows-*.zip` | Extract and run. The build is unsigned, so SmartScreen may warn you. Use More info, then Run anyway if you trust the download. |
+| macOS | `mqttprobe-macos-*.zip` | Extract and run. Signed and notarized. |
+| Linux desktop | `mqttprobe-desktop-linux-x64-*.zip` | Install WebKitGTK, then run (commands below). |
+| Android | `mqttprobe-android-*.apk` | Install on the device (Android 7.0+). Allow unknown apps if the system asks. |
+
+Linux desktop:
 
 ```bash
-# Clone the repository
+sudo apt install libwebkit2gtk-4.1-0   # Debian/Ubuntu
+# extract the zip, then:
+chmod +x MqttProbe.Desktop && ./MqttProbe.Desktop
+```
+
+When the app starts, finish first-run setup, then connect to a broker.
+
+## Quick start: Docker
+
+Use Docker if you want MQTTProbe on a server, for shared team access, or next to other containers.
+
+```bash
 git clone https://github.com/bluegrassiot/mqttprobe.git
 cd mqttprobe
-
-# Run with hot reload
-dotnet watch --project src/MqttProbe.Web
-```
-
-Open `https://localhost:5001` in your browser. On first launch, you'll be redirected to `/Setup` to create an admin password.
-
-## Quick Start — Docker
-
-```bash
-# Start MQTTProbe (and optionally a local Mosquitto broker)
 docker compose up -d
-
-# Open in browser
-# http://localhost:8080
 ```
 
-## Quick Start — Production (TLS)
+Open http://localhost:8080 in your browser.
 
-```bash
-# Copy and edit environment file
-cp .env.example .env
-# Set MQTTPROBE_HOST to your server hostname or IP
+If MQTTProbe and the broker are on the same Docker network, set Host to the broker service name (for example `mosquitto`). You do not need to publish the broker port on the host for that path. See [Docker Deployment](05-Docker-Deployment) for TLS, LAN access, reverse proxies, and production Compose.
 
-# Start with Caddy reverse proxy for TLS
-docker compose -f docker-compose.prod.yml up -d
-```
+## First-run setup
 
-## Architecture
+1. Launch MQTTProbe (desktop, Android, Docker, or web).
+2. On first launch you go to `/Setup`.
+3. Create an admin username and password.
+4. Open **Connections**, add a broker, and connect.
 
-```
-MqttProbe.slnx
-├── src/
-│   ├── MqttProbe.Shared          # Blazor components, models, services (shared by all hosts)
-│   ├── MqttProbe.Web             # ASP.NET Core web host (web + Docker)
-│   ├── MqttProbe.Maui            # .NET MAUI host (iOS, Android, Windows)
-    └── MqttProbe.Desktop         # Photino.NET host (Linux)
-└── tests/
-    ├── MqttProbe.Tests              # NUnit + bUnit unit & component tests
-```
-
-## Key Libraries
-
-- **MQTTnet v4** — MQTT client (pinned; SparkplugNet depends on v4)
-- **MudBlazor** — UI component library
-- **Blazor-ApexCharts** — Real-time charts
-- **SparkplugNet** — Sparkplug B emulation
-- **Google.Protobuf** — Sparkplug B payload decoding
-- **MessagePack-CSharp** — MessagePack payload detection/decoding
-- **FluentValidation** — Connection form validation
-- **ASP.NET Core Data Protection** — Server-side secret encryption
-
-## First-Run Setup
-
-1. Launch the app (web or MAUI)
-2. You'll be redirected to `/Setup`
-3. Create an admin username and password
-4. You're ready to connect to an MQTT broker
+For TLS, WebSocket, subscriptions, and secrets, continue with [Connection Setup](02-Connection-Setup).
 
 ## Configuration
 
-All configuration is stored in `config/appsettings.json`. Secrets (MQTT broker passwords) are encrypted separately in `config/secrets.dat` using ASP.NET Data Protection.
+Settings live in `config/appsettings.json`. Broker passwords are stored encrypted, not in plain text.
 
-On Linux/macOS, the config file is restricted to owner-only access (mode 600).
+On Linux and macOS, the config file is owner-only (mode 600) when that applies.
 
-## Running Tests
+In Docker, config is kept in a named volume across restarts. Details are in [Docker Deployment](05-Docker-Deployment).
 
-```bash
-# All tests
-dotnet test
+## Building from source
 
-# Unit + component tests only (fast, no external dependencies)
-dotnet test tests/MqttProbe.Tests
-```
+If you are developing MQTTProbe (web host from source, MAUI workloads, tests), use the [repository README](https://github.com/bluegrassiot/mqttprobe).

@@ -1,1 +1,33 @@
-Welcome to the mqttprobe wiki!
+# MQTTProbe
+
+MQTTProbe helps you monitor and test MQTT brokers. Browse live topics, inspect payloads, subscribe and publish, and work with Sparkplug B (decode plus a built-in emulator).
+
+You can install a desktop or Android build from GitHub Releases, run it in Docker, or use a self-hosted web binary. iOS is not in the App Store yet.
+
+## Features
+
+- Connect to brokers with TLS and WebSocket when you need them
+- Browse topics, manage subscriptions, and publish messages
+- Inspect Sparkplug B, JSON, MessagePack, and binary payloads
+- Use the Sparkplug Nodes view for topology, aliases, and rebirth
+- Emulate Sparkplug B edge nodes or plain MQTT publishers
+- Deploy with Docker and a reverse proxy when you want team access
+
+For install options, see [Getting Started](01-Getting-Started).
+
+## Documentation
+
+Start with [Getting Started](01-Getting-Started) if you have not installed MQTTProbe yet.
+
+- [Getting Started](01-Getting-Started): downloads, platforms, Docker, first-run setup
+- [Connection Setup](02-Connection-Setup): connections, TLS, WebSocket, subscriptions, secrets
+- [Sparkplug B Decode](03-Sparkplug-B-Decode): topics, payloads, Sparkplug Nodes view, rebirth
+- [Emulation](04-Emulation): Sparkplug B and generic emulators
+- [Docker Deployment](05-Docker-Deployment): Compose, TLS, reverse proxy, persistence
+- [Troubleshooting](06-Troubleshooting): common problems and fixes
+
+## Source and support
+
+- Website: [mqttprobe.com](https://mqttprobe.com)
+- Source: [github.com/bluegrassiot/mqttprobe](https://github.com/bluegrassiot/mqttprobe)
+- Issues: [GitHub Issues](https://github.com/bluegrassiot/mqttprobe/issues)

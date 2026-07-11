@@ -1,114 +1,109 @@
 # Emulation
 
-MQTTProbe includes a built-in Sparkplug B emulator that lets you explore the app without any external MQTT clients. It generates realistic Sparkplug B traffic with configurable nodes, devices, and metrics.
+MQTTProbe has a built-in emulator so you can explore the app without setting up external clients. You can run Sparkplug B nodes that behave like real edge nodes, or generic nodes that publish plain messages.
 
-## Getting Started
+## Before you start
 
-1. Connect to any MQTT broker (including the optional Mosquitto broker in Docker)
-2. Open the **Emulation** panel
-3. Add a node with devices and metrics
-4. Click **Start** to begin publishing
+Pick a broker connection first. You can use a real broker, the Docker Mosquitto service, or one of the public broker seeds (be mindful of shared namespaces on public brokers). Connect to it, then open the **Emulation** panel.
 
-## Emulator Types
+Emulator settings are saved per connection. If you disconnect, all running emulators for that connection stop automatically.
 
-### Sparkplug B Emulator
+## Two node types
 
-Creates a fully compliant Sparkplug B node with its own MQTT connection:
+### Sparkplug B
 
-- Publishes **NBIRTH** with all metric definitions and aliases
-- Publishes **DBIRTH** for each device
-- Continuously publishes **NDATA** and **DDATA** with generated values
-- Sends **NDEATH** when stopped
-- Includes health metrics (CPU, heap, threads, uptime, publish cycles) as node-level metrics
+A Sparkplug B node opens its own MQTT session using the connection settings you selected. It does not share the browser's MQTT client. That separate session is required so the broker can deliver **NDEATH** through the client's last will if the connection drops. Sharing one client across several emulated nodes would break that. Generic nodes do not need last-will death certificates, so they publish on the shared connection.
 
-### Generic Emulator
+When running, it publishes:
 
-Publishes simple messages through the shared MQTT connection:
+- **NBIRTH** with all metric definitions (and optional aliases)
+- **DBIRTH** for each device
+- **NDATA** and **DDATA** on the publish interval
+- **NDEATH** when you stop it
 
-- Supports **JSON**, **Plain Text**, and **Hex** payload formats
-- Uses a configurable topic template
-- No MQTT connection overhead — good for testing basic pub/sub
+It also reports node-level health metrics like CPU, heap usage, thread count, uptime, publisher count, and publish cycle count. The emulated node responds to rebirth commands while running, and you can turn on **Use metric aliases** in the node config to have it use the Sparkplug B alias mechanism.
 
-## Node Configuration
+### Generic
 
-### Node Settings
+A generic node publishes through the same MQTT client the browser uses (the shared managed connection). It supports three payload formats:
 
-| Setting | Description |
-|---------|-------------|
-| **Type** | `SparkplugB` or `Generic` |
-| **Group ID** | Sparkplug B group identifier |
-| **Node ID** | Sparkplug B node identifier |
-| **Payload Format** | (Generic only) `Json`, `PlainText`, or `Hex` |
-| **Topic Template** | (Generic only) Topic with `{metric}` placeholder |
+- **JSON:** One message per device, with all metrics in the payload.
+- **PlainText:** One message per metric.
+- **Hex:** One message per metric, hex-encoded.
 
-### Device Settings
+The topic template uses tokens: `{group}`, `{node}`, `{device}`, `{metric}`. The default is `{group}/{node}/{device}/{metric}`. For JSON format, the `{metric}` segment is dropped from the topic path since the metric names are already inside the payload.
+
+Generic nodes publish at QoS 0 with no retain.
+
+## Configuring nodes
+
+### Node settings
 
 | Setting | Description |
 |---------|-------------|
-| **Device ID** | Unique device identifier within the node |
+| Type | `SparkplugB` or `Generic` |
+| Group ID | Sparkplug B group identifier |
+| Node ID | Sparkplug B node identifier |
+| Payload Format | Generic only: `Json`, `PlainText`, or `Hex` |
+| Topic Template | Generic only: topic path with `{group}`, `{node}`, `{device}`, `{metric}` tokens |
+| Use metric aliases | Sparkplug B only: include alias numbers in birth messages |
 
-### Metric Settings
+### Device settings
 
 | Setting | Description |
 |---------|-------------|
-| **Name** | Metric name |
-| **Value Type** | `Double`, `Int64`, or `Boolean` |
-| **Waveform** | Signal generation pattern (see below) |
+| Device ID | Unique device identifier within the node |
 
-## Waveform Types
+### Metric settings
 
-| Waveform | Description | Key Settings |
-|----------|-------------|--------------|
-| **Sine** | Smooth sinusoidal wave | Min, Max, Period |
-| **Ramp** | Linear ramp between Min and Max | Min, Max, Period |
-| **Random Walk** | Gradual random drift | Min, Max, Step Amplitude |
-| **Constant** | Fixed value | Constant Value |
-| **Fixed Boolean** | Always true or always false | Boolean Value |
-| **Toggle** | Alternates true/false each cycle | — |
-| **Random Boolean** | Random true/false | True Probability (0-1) |
+| Setting | Description |
+|---------|-------------|
+| Name | Metric name |
+| Value Type | `Double`, `Int64`, or `Boolean` |
+| Waveform | How the value changes over time (see below) |
 
-## Publish Interval
+## Waveforms
 
-The publish interval controls how often each node publishes data. The minimum interval is **50ms**.
+| Waveform | What it does |
+|----------|--------------|
+| Sine | Smooth wave between Min and Max over a period. |
+| Ramp | Linear ramp from Min to Max and back. |
+| RandomWalk | Drifts randomly by Step Amplitude, stays within Min and Max. |
+| Constant | Holds a fixed value. |
+| FixedBoolean | Always true or always false. |
+| Toggle | Flips between true and false each cycle. |
+| RandomBoolean | Random true or false based on a probability. |
 
-### Throughput Warning
+Common waveform settings: Min, Max, PeriodSeconds, StepAmplitude, ConstantValue, BooleanValue, TrueProbability. Not every waveform uses all of them.
 
-When the projected message rate exceeds **200 messages/second**, a high-throughput warning is displayed. The rate is calculated based on:
+## Publish interval
 
-- **Sparkplug B:** 1 (node metrics) + devices-with-metrics per tick
-- **Generic JSON:** devices-with-metrics per tick
-- **Generic PlainText/Hex:** individual metric count per tick
+The publish interval controls how often each node sends data. The default is **500 ms** and the minimum is **50 ms**.
 
-## Managing Emulator State
+When the projected message rate goes above roughly **200 messages per second**, MQTTProbe shows a high-throughput warning. The rate depends on the node type:
 
-### Add a Node
+- **Sparkplug B:** 1 (node metrics) plus the number of devices that have metrics, per tick.
+- **Generic JSON:** Number of devices that have metrics, per tick.
+- **Generic PlainText or Hex:** Total metric count across all devices, per tick.
 
-Click **Add Node** to create a new emulator node with default settings. You can then edit it to add devices and metrics.
+Birth and death messages are not part of the steady-state rate projection.
 
-### Duplicate a Node
+## Managing nodes
 
-You can duplicate an existing node to quickly create multiple similar emulators.
+- **Add Node:** Creates a new node with default settings. Edit it to add devices and metrics.
+- **Duplicate:** Copies an existing node (up to 50 copies in one operation). Useful when you want several similar emulators.
+- **Remove:** Deletes a single node.
+- **Remove All:** Clears every node from the emulator.
 
-### Remove Nodes
+Config is saved with the connection, so it comes back the next time you use that connection.
 
-- Remove individual nodes with the delete button
-- Click **Remove All** to clear all emulator nodes
+## Example: temperature sensor
 
-### Persistence
+Here is a quick Sparkplug B setup:
 
-Emulator configurations are saved to `config/appsettings.json` and restored when you reconnect.
+1. Click **Add Node**. Set Type to `SparkplugB`, Group ID to `Sparkplugs`, Node ID to `SensorNode1`.
+2. Add a device with Device ID `TemperatureSensor`.
+3. Add a metric named `Temperature`. Set Value Type to `Double`, Waveform to `Sine`, Min to `60`, Max to `80`, Period to `10`.
+4. Click **Start**.
 
-## Auto-Stop
-
-The emulator automatically stops when the main MQTT client disconnects. This prevents orphaned emulation traffic.
-
-## Example: Sparkplug B Node
-
-To emulate a Sparkplug B temperature sensor:
-
-1. **Add Node:** Type = SparkplugB, Group ID = `Sparkplugs`, Node ID = `SensorNode1`
-2. **Add Device:** Device ID = `TemperatureSensor`
-3. **Add Metric:** Name = `Temperature`, Value Type = Double, Waveform = Sine, Min = 60, Max = 80, Period = 10
-4. **Start** the emulator
-
-You'll see NBIRTH, DBIRTH, and NDATA messages appear in the MQTTProbe message browser, and the Sparkplug Nodes view will show your emulated node with live temperature data.
+You will see NBIRTH, DBIRTH, and NDATA messages in the message browser. The Sparkplug Nodes view will show your emulated node with live temperature data.
