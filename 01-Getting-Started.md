@@ -6,43 +6,67 @@ MQTTProbe is an MQTT monitoring and testing tool. You can browse live topics, in
 
 | Platform | How it runs |
 |----------|-------------|
-| Windows desktop | MAUI app from Releases |
-| macOS | MAUI app from Releases |
-| Linux desktop | Photino app from Releases |
-| Android | MAUI APK from Releases (sideload) |
-| iOS | Not available yet (App Store release pending; no sideload) |
-| Docker | Compose files and Docker Hub image |
-| Web (self-hosted) | Prebuilt Blazor binaries on [Releases](https://github.com/bluegrassiot/mqttprobe/releases) |
-
-## Desktop and mobile layouts
-
-MQTTProbe adapts to your screen size. On desktop-sized windows, the panels (Browser, Nodes, Charts, Subscriptions, Publish, Emulation, Settings) appear as tabs across the top. On phones and narrow windows, navigation moves to a bar at the bottom of the screen, and panels like the topic tree collapse behind buttons. The screenshots in this wiki mostly show the desktop layout, but the same features are available on both.
-
-<img src="images/mobile-browser.png" width="320" alt="MQTTProbe on a phone-sized screen, with navigation in a bottom bar">
+| Windows desktop | Installer / portable from Releases (in-app updates on installer) |
+| macOS | Installer `.pkg` / portable from Releases (signed and notarized, in-app updates on installer) |
+| Linux desktop | AppImage / portable from Releases (in-app updates on AppImage install) |
+| Android | APK from Releases (sideload) |
+| iOS | Not available yet |
+| Docker | Compose + Docker Hub image `bluegrassiot/mqttprobe` |
+| Web (self-hosted) | Prebuilt web binaries on Releases |
 
 ## Quick start: download (recommended)
 
 For most people, the quickest path is to grab a release and run it. You do not need the .NET SDK or Docker for desktop and Android builds.
 
-1. Open the latest release: [github.com/bluegrassiot/mqttprobe/releases](https://github.com/bluegrassiot/mqttprobe/releases)
-2. Download the file for your platform:
+| Platform | Recommended artifact | Notes |
+|----------|----------------------|-------|
+| Windows | [MQTTProbe-win-Setup.exe](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe-win-Setup.exe) | Per-user, auto-update. SmartScreen may warn you: use More info, then Run anyway. |
+| macOS | [MQTTProbe-osx-Setup.pkg](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe-osx-Setup.pkg) | Signed and notarized, auto-update, installs to Applications. |
+| Linux | [MQTTProbe.AppImage](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe.AppImage) | `chmod +x` and run. Needs `libwebkit2gtk-4.1`; `libfuse2` on Ubuntu 22.04+. |
+| Android | [APK on latest release](https://github.com/bluegrassiot/mqttprobe/releases/latest) | `mqttprobe-android-*.apk`. Sideload; allow unknown apps if prompted. |
 
-| Platform | Artifact | Notes |
-|----------|----------|-------|
-| Windows | `mqttprobe-windows-*.zip` | Extract and run. The build is unsigned, so SmartScreen may warn you. Use More info, then Run anyway if you trust the download. |
-| macOS | `mqttprobe-macos-*.zip` | Extract and run. Signed and notarized. |
-| Linux desktop | `mqttprobe-desktop-linux-x64-*.zip` | Install WebKitGTK, then run (commands below). |
-| Android | `mqttprobe-android-*.apk` | Install on the device (Android 7.0+). Allow unknown apps if the system asks. |
+Portable zips and web self-host builds are on the [latest release page](https://github.com/bluegrassiot/mqttprobe/releases/latest).
 
-Linux desktop:
+Linux desktop dependency install:
 
 ```bash
 sudo apt install libwebkit2gtk-4.1-0   # Debian/Ubuntu
-# extract the zip, then:
-chmod +x MqttProbe.Desktop && ./MqttProbe.Desktop
+# then:
+chmod +x MQTTProbe.AppImage && ./MQTTProbe.AppImage
 ```
 
 When the app starts, finish first-run setup, then connect to a broker.
+
+## App updates
+
+Installed desktop builds can check GitHub Releases and update themselves. This applies to:
+
+- Windows: `MQTTProbe-win-Setup.exe`
+- macOS: `MQTTProbe-osx-Setup.pkg`
+- Linux: `MQTTProbe.AppImage` (when installed via the release packaging that enables updates)
+
+Portable zips, Docker, the self-hosted web binary, and Android do not use in-app updates. Install a newer release yourself for those.
+
+### When an update is available
+
+On startup, MQTTProbe checks for a newer release. If one is found, you get a short notice telling you to update from Settings.
+
+![Placeholder: startup snackbar when an update is available](images/update-available-snackbar.png)
+
+### Check and install from Settings
+
+1. Open **Settings**.
+2. Open the **About** section.
+3. Click **Check for updates**.
+4. If a version is available, click **Update to … and restart**. The app downloads the release, applies it, and restarts.
+
+![Placeholder: Settings About section with Check for updates](images/settings-about-check-updates.png)
+
+![Placeholder: Settings About section with Update to version and restart](images/settings-about-apply-update.png)
+
+If you are already on the latest version, About shows "You're up to date."
+
+You need network access to GitHub Releases for the check and download. If the check fails, the app keeps running on the current version.
 
 ## Quick start: Docker
 
@@ -67,11 +91,11 @@ If MQTTProbe and the broker are on the same Docker network, set Host to the brok
 
 ![The Setup Connection dialog shown when MQTTProbe is not connected to a broker](images/setup-connection-dialog.png)
 
-For TLS, WebSocket, subscriptions, and secrets, continue with [Connection Setup](02-Connection-Setup).
+For TLS, WebSocket, and subscriptions, continue with [Connection Setup](02-Connection-Setup). For where data lives on each platform and how secrets are protected, see [Security and Storage](08-Security-and-Storage).
 
 ## Configuration
 
-Settings live in `config/appsettings.json`. Broker passwords are stored encrypted, not in plain text.
+Settings live in `config/appsettings.json`. Broker passwords are stored encrypted, not in plain text. See [Security and Storage](08-Security-and-Storage) for config paths on each platform and how secrets are protected.
 
 On Linux and macOS, the config file is owner-only (mode 600) when that applies.
 
@@ -79,4 +103,4 @@ In Docker, config is kept in a named volume across restarts. Details are in [Doc
 
 ## Building from source
 
-If you are developing MQTTProbe (web host from source, MAUI workloads, tests), use the [repository README](https://github.com/bluegrassiot/mqttprobe).
+If you are developing MQTTProbe, see [Development](07-Development) for the solution layout, prerequisites, and common commands, and [CONTRIBUTING.md](https://github.com/bluegrassiot/mqttprobe/blob/main/CONTRIBUTING.md) for the PR process and code style.

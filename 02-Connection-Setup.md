@@ -41,7 +41,7 @@ Each one subscribes to `spBv1.0/#` on connect. Client IDs are generated per inst
 | Host | Broker hostname or IP address. If MQTTProbe and the broker share a Docker network, use the broker's Compose service name here (for example `mosquitto`). See [Docker Deployment](05-Docker-Deployment). |
 | Port | Broker port. A new connection starts at 1883; see common ports below. |
 | Username | Optional authentication username. |
-| Password | Optional authentication password. Stored encrypted, never in plain text. |
+| Password | Optional authentication password. Stored encrypted, never in plain text. See [Security and Storage](08-Security-and-Storage). |
 | Connect timeout | Seconds to wait before giving up. Default is 15, valid range is 1 to 120. |
 
 ### Common ports
@@ -62,6 +62,20 @@ These are the ports most brokers use:
 | Use TLS | Turns on TLS encryption for the connection. |
 | Allow untrusted certificate | Skips certificate validation. Handy for local brokers with self-signed certs, but not something you want in production. |
 
+### Client Certificate
+
+MQTTProbe supports mutual TLS (mTLS). The broker verifies your client's identity using a certificate you provide. This section appears only when **Use TLS** is on.
+
+**Formats:**
+- PFX/P12 file (optionally password-protected)
+- PEM certificate with a separate private key file (optionally password-protected)
+
+If your PFX or key file is password-protected, enter the password in the dialog. The field label is "PFX Password" or "Key Password (if encrypted)" depending on the format. Leave it blank for unencrypted files.
+
+"Allow untrusted certificate" in the TLS section controls *server* certificate validation only and is separate from client certificates.
+
+Imported certificate files are stored as AES-256-GCM encrypted blobs under the app's certificates directory. The encryption key and PFX password live in platform secret storage, not in appsettings.json. On the Web host, the certificate and its password are uploaded to the server. See [Security and Storage](08-Security-and-Storage) for encryption details and what to back up.
+
 ### WebSocket
 
 | Setting | Description |
@@ -70,9 +84,17 @@ These are the ports most brokers use:
 
 ### On connect
 
+This tab controls which topic subscriptions are applied automatically when a connection opens.
+
 | Setting | Description |
 |---------|-------------|
-| Subscribe to Sparkplug B topics | When checked, MQTTProbe subscribes to `spBv1.0/#` as soon as the connection opens. |
+| Auto-resubscribe on connect | When on, saved on-connect topics are subscribed as soon as the connection opens. Also available as a global toggle in Settings. Default is on. |
+
+Below the toggle is a topic editor where you add the topics this connection should subscribe to on connect. Each entry has a topic filter and a QoS level (default QoS 1). You can add up to 500 topics. There are no hard-coded topic filters; add whatever your broker serves, including Sparkplug wildcards like `spBv1.0/#` if you want them.
+
+When auto-resubscribe is off, the editor is disabled and on-connect subscriptions are not applied. An info message explains that you need to turn auto-resubscribe on before these topics take effect.
+
+If auto-resubscribe is on but the list is empty, no extra subscriptions are added on connect.
 
 ## Docker same network
 
@@ -92,17 +114,9 @@ If MQTTProbe and the broker run in the same Docker network, set Host to the Comp
 ![The Subscriptions panel with quick-subscribe chips and the active topic filters](images/subscriptions.png)
 
 - Up to 500 subscriptions per connection.
-- All subscriptions use QoS 1 (at least once delivery).
-- Subscribed topics are saved on the connection profile in `config/appsettings.json`.
-- When auto-resubscribe is on (it is by default), MQTTProbe reloads your saved topics after a reconnect.
-
-## Secret storage
-
-Broker passwords are never stored in plain text.
-
-- **Web host:** Encrypted with ASP.NET Data Protection and saved in `config/secrets.dat`.
-- **MAUI (mobile/desktop):** Stored in the platform's native secure storage (iOS Keychain, Android Keystore, Windows PasswordVault).
-- **Linux/macOS web:** You can set the `MQTTPROBE_KEK` environment variable to provide a custom AES encryption key.
+- Each subscription has its own QoS level. The default is QoS 1 (at least once delivery); you can change it when adding a subscription.
+- Subscribed topics are saved on the connection profile in `config/appsettings.json` (see [Security and Storage](08-Security-and-Storage) for where config lives on each platform).
+- When auto-resubscribe is on (it is by default), MQTTProbe reloads your saved topics after a reconnect. This is the same toggle shown in the [On connect](#on-connect) tab.
 
 ## Validation
 

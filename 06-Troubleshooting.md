@@ -2,6 +2,22 @@
 
 Common problems and what to do about them.
 
+## Install and first run
+
+**Windows SmartScreen blocks the installer**
+
+Windows SmartScreen may show a blue "Windows protected your PC" screen the first time you run the installer. Click **More info**, then **Run anyway**. This happens because the app is not yet widely downloaded; it does not mean the file is unsafe.
+
+**Linux AppImage fails to start (missing WebKit or FUSE)**
+
+On Ubuntu 22.04 and similar, the AppImage needs `libwebkit2gtk-4.1-0` and `libfuse2`. Install them with:
+
+```bash
+sudo apt install libwebkit2gtk-4.1-0 libfuse2
+```
+
+On Ubuntu 24.04+, `libfuse2` may not be in the default repos. Install `libfuse2` from the universe repository or use the portable zip instead.
+
 ## Connection
 
 **"Connection failed. Verify broker, credentials, and transport settings."**
@@ -28,7 +44,7 @@ This usually means the broker's ACL is blocking the subscription. Check the brok
 
 Auto-resubscribe is a Settings toggle and is on by default. When it is on, MQTTProbe reloads your saved topics from the connection profile after a reconnect. If topics are not coming back, check that toggle.
 
-You can have up to 500 subscriptions per connection. All subscriptions use QoS 1.
+You can have up to 500 subscriptions per connection. Each subscription has its own QoS level; the default is QoS 1.
 
 ## Rate and performance
 
@@ -82,11 +98,51 @@ Docker uses this endpoint for container health checks. If it fails, check the co
 
 **"Failed to load config from path; using defaults" (log message)**
 
-The config file (`config/appsettings.json`) is missing, corrupted, or has invalid JSON. MQTTProbe falls back to defaults in memory. If the bad file is later overwritten by a save, you can lose saved connections and preferences. Fix or restore appsettings.json if you still have a backup.
+The config file (`config/appsettings.json`) is missing, corrupted, or has invalid JSON. MQTTProbe falls back to defaults in memory. If you later save from the UI, the default config can overwrite the file, losing your saved connections and preferences. Fix or restore appsettings.json from a backup before making changes.
 
 **"Failed to load secret store; mutations blocked" (log message)**
 
-The `config/secrets.dat` file is corrupted or was created with a different Data Protection key. Deleting it lets MQTTProbe recreate the store, but you will lose stored broker passwords and need to re-enter them. In Docker, make sure the `dp-keys/` directory is preserved in the volume across restarts. The secrets file and the dp-keys directory must stay together.
+The `config/secrets.dat` file is corrupted or was created with a different Data Protection key. Deleting it lets MQTTProbe recreate the store, but you will lose stored broker passwords and certificate envelope material (the AES key and internal PFX password used for client certificates). You will need to re-enter passwords and re-import client certificates.
+
+In Docker, the `mqttprobe-config` volume must keep `secrets.dat` and the `dp-keys/` directory together across restarts. If either is lost, the other becomes useless. See [Docker Deployment](05-Docker-Deployment#volumes) for the volume layout and [Security and Storage](08-Security-and-Storage) for how secrets are stored.
+
+**Desktop: orphaned secret store**
+
+On Windows, macOS, or Linux desktop builds, if encrypted secret files exist but the OS keyring (DPAPI / Keychain / libsecret) is unavailable and no raw `.key` file is present, MQTTProbe cannot decrypt anything. This can happen after a profile migration or OS reinstall. You will need to restore keyring access or accept a full re-setup of connections and certificates.
+
+**Desktop: ambiguous keys**
+
+If the OS keyring and the raw `.key` file both exist but contain different master keys, MQTTProbe will not pick one automatically. Do not casually delete either file. Restore the original OS keyring state (for example, the same user profile on the same OS install) and let MQTTProbe reconcile them on next start.
+
+**Desktop: file fallback is weaker**
+
+When no OS keyring is available, MQTTProbe falls back to a raw file key on disk (`.key`). This protects secrets with AES but relies on filesystem permissions. On Linux the key file is mode 600, but it is still a weaker protection model than OS-managed keys.
+
+## Plugins
+
+**Install rejected: binary packages disabled**
+
+The server returned "Binary plugin packages are disabled on this instance." The `Plugins:AllowBinaryPackages` setting is false. An administrator can re-enable it with the environment variable `Plugins__AllowBinaryPackages=true` or in `appsettings.json` under `Plugins.AllowBinaryPackages`. Protobuf schema packages contain no executable code and are always allowed regardless of this setting. See [Docker Deployment](05-Docker-Deployment#binary-packages) for Docker-specific instructions.
+
+**Package too large, not a zip, or bad content**
+
+Upload failures show specific messages: "Package exceeds the maximum upload size" if the file is too large, "not a readable zip archive" if the file is not a valid zip, or a content validation error if the manifest is missing or invalid (for example, bad package ID or version format). Re-export or re-package the plugin and try again.
+
+**"No writable plugin folder is configured on this host"**
+
+The server has no writable plugin directory. This is common in custom deployments where the `Plugins` mount or path was not configured. In Docker, the `mqttprobe-plugins` volume must be mounted at `/app/Plugins`. See [Docker Deployment](05-Docker-Deployment#volumes).
+
+**Plugin shows Failed or Pending restart**
+
+A plugin listed as **Failed** did not load (for example, a bad DLL or missing dependency). Check the server logs for details. Built-in payload formats still work even when a plugin fails. A plugin showing **Pending restart** needs an app or container restart to take effect. **Pending activation** plugins can apply without a full restart.
+
+In Docker, plugins live in the `mqttprobe-plugins` volume at `/app/Plugins`. Removing or replacing that volume or bind mount loses all uploaded plugins.
+
+**"Plugin loading failed; falling back to built-ins only" (log message)**
+
+The plugin system failed to initialize entirely. MQTTProbe continues with built-in payload formats (JSON, raw hex, Sparkplug B). Check the logs for the underlying exception. This usually means a plugin DLL could not be loaded or a dependency is missing.
+
+See **Settings > Plugins** for the install UI and plugin inventory.
 
 ## Sparkplug B
 

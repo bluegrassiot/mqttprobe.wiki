@@ -21,12 +21,14 @@ For install options, see [Getting Started](01-Getting-Started).
 
 Start with [Getting Started](01-Getting-Started) if you have not installed MQTTProbe yet.
 
-- [Getting Started](01-Getting-Started): downloads, platforms, Docker, first-run setup
-- [Connection Setup](02-Connection-Setup): connections, TLS, WebSocket, subscriptions, secrets
+- [Getting Started](01-Getting-Started): downloads, platforms, Docker, first-run setup, app updates
+- [Connection Setup](02-Connection-Setup): connections, TLS, WebSocket, subscriptions
+- [Security and Storage](08-Security-and-Storage): where data lives, how secrets are protected
 - [Sparkplug B Decode](03-Sparkplug-B-Decode): topics, payloads, Sparkplug Nodes view, rebirth
 - [Emulation](04-Emulation): Sparkplug B and generic emulators
 - [Docker Deployment](05-Docker-Deployment): Compose, TLS, reverse proxy, persistence
 - [Troubleshooting](06-Troubleshooting): common problems and fixes
+- [Development](07-Development): architecture, clone, build and test commands
 
 ## Source and support
 
