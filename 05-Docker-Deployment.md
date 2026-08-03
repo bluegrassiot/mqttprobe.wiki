@@ -149,7 +149,7 @@ The mTLS Compose file sets up a Mosquitto broker that requires client certificat
 1. Generate the certificate set:
 
 ```bash
-python scripts/generate-mtls-certs.py
+python scripts/dev/generate-mtls-certs.py
 ```
 
 This creates a CA, server cert, and client cert under `deploy/mtls/certs/`.

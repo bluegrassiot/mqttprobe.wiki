@@ -91,20 +91,22 @@ dotnet watch --project src/MqttProbe.Web
 Check code coverage (writes a report under `coverage/`):
 
 ```bash
-python scripts/coverage.py
+python scripts/ci/coverage.py
 ```
 
 Check C# and Razor formatting:
 
 ```bash
-python scripts/format-check.py
+python scripts/ci/format-check.py
 ```
 
 Auto-fix formatting issues:
 
 ```bash
-python scripts/format-check.py --fix
+python scripts/ci/format-check.py --fix
 ```
+
+Helper scripts live under `scripts/` by purpose: `ci/` (format, coverage, inspect, hooks), `packaging/` (build, pack, version checks), and `dev/` (certs, local config helpers).
 
 ## Contributing
 
