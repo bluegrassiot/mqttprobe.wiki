@@ -80,6 +80,24 @@ docker compose up -d
 
 Open http://localhost:8080 in your browser.
 
+### Reaching it from another machine
+
+Out of the box the container only answers to `localhost`. Browsing to it by the server's IP or hostname returns a **400 "Bad Request - Invalid Hostname"** page, and nothing appears in `docker compose logs` because the rejection is logged below the default level.
+
+That is host filtering doing its job: MQTTProbe rejects any `Host` header it was not told to expect, which is what stops DNS-rebinding attacks. Tell it the name you actually browse to by creating a `.env` file next to `docker-compose.yml`:
+
+```bash
+MQTTPROBE_HOST=192.168.1.50
+```
+
+Use whatever goes in the address bar — an IP, a LAN hostname such as `mqttprobe.lan`, or a DNS name. Then recreate the container so it picks the value up:
+
+```bash
+docker compose up -d --force-recreate mqttprobe
+```
+
+The port you publish does not matter here; only the host part of the address is checked, so remapping the published port (`8095:8080`, say) still works once the name is allowed.
+
 If MQTTProbe and the broker are on the same Docker network, set Host to the broker service name (for example `mosquitto`). You do not need to publish the broker port on the host for that path. See [Docker Deployment](05-Docker-Deployment) for TLS, LAN access, reverse proxies, and production Compose.
 
 ## First-run setup

@@ -43,9 +43,31 @@ For external brokers not in the same Compose stack, use a hostname or IP the con
 
 ## Access from other machines and TLS
 
-The quick-start Compose file maps port 8080 to the host. That is enough for local testing, but not for other machines on your LAN. MQTTProbe's authentication cookie is secure by default, which means browsers will only send it over HTTPS.
+The quick-start Compose file maps port 8080 to the host, which is enough for local testing. Reaching MQTTProbe from another machine takes one more step, and should take two.
 
-The production Compose file (`docker-compose.prod.yml`) solves this by putting Caddy in front of MQTTProbe:
+### Allow the hostname you browse to
+
+MQTTProbe refuses any `Host` header it was not told to expect, which is what stops DNS-rebinding attacks against the container. Out of the box it only answers to `localhost`, so browsing to the server by IP or hostname returns a **400 "Bad Request - Invalid Hostname"** page. Nothing appears in `docker compose logs`: the rejection is logged at a level the Production config filters out.
+
+Both `docker-compose.yml` and `docker-compose.prod.yml` read the allowed name from `MQTTPROBE_HOST`. Create a `.env` file next to the Compose file:
+
+```
+MQTTPROBE_HOST=192.168.1.50
+```
+
+Use whatever goes in the address bar — an IP, a LAN hostname such as `mqttprobe.lan`, or a DNS name. Then recreate the container so it picks up the change:
+
+```bash
+docker compose up -d --force-recreate mqttprobe
+```
+
+Only the host part of the address is checked, so publishing on a different host port (`8095:8080`, say) needs no further change.
+
+### Add TLS
+
+Plain HTTP over the LAN works once the hostname is allowed, but it sends your login credentials and session cookie across the network in the clear. Terminate TLS in front of MQTTProbe for anything beyond a quick look.
+
+The production Compose file (`docker-compose.prod.yml`) does this by putting Caddy in front of MQTTProbe:
 
 1. Copy the environment file and set your hostname:
 
@@ -190,7 +212,7 @@ These are the variables used by the Compose files.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `MQTTPROBE_HOST` | `localhost` | Hostname for the Caddy TLS certificate and AllowedHosts |
+| `MQTTPROBE_HOST` | `localhost` | Hostname or IP browsers use to reach MQTTProbe. Sets `AllowedHosts` in both `docker-compose.yml` and `docker-compose.prod.yml`, and the Caddy TLS certificate in the prod file. |
 | `ASPNETCORE_HTTP_PORTS` | `8080` | HTTP listen port (set in the Dockerfile) |
 
 The container also sets `ASPNETCORE_ENVIRONMENT=Production`, enables ICU globalization, and configures forwarded headers for the Caddy network subnet.
