@@ -22,17 +22,23 @@ For most people, the quickest path is to grab a release and run it. You do not n
 |----------|----------------------|-------|
 | Windows | [MQTTProbe-win-Setup.exe](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe-win-Setup.exe) | Per-user, auto-update. SmartScreen may warn you: use More info, then Run anyway. |
 | macOS | [MQTTProbe-osx-Setup.pkg](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe-osx-Setup.pkg) | Signed and notarized, auto-update, installs to Applications. |
-| Linux | [MQTTProbe.AppImage](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe.AppImage) | `chmod +x` and run. Needs `libwebkit2gtk-4.1`; `libfuse2` on Ubuntu 22.04+. |
+| Linux | [MQTTProbe.AppImage](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe.AppImage) | `chmod +x` and run. WebKit and GTK are bundled; needs `libfuse2` on Ubuntu 22.04+. |
 | Android | [APK on latest release](https://github.com/bluegrassiot/mqttprobe/releases/latest) | `mqttprobe-android-*.apk`. Sideload; allow unknown apps if prompted. |
 
 Portable zips and web self-host builds are on the [latest release page](https://github.com/bluegrassiot/mqttprobe/releases/latest).
 
-Linux desktop dependency install:
+The AppImage bundles WebKit, GTK, and GStreamer, so there is nothing to install first. On Ubuntu 22.04 and similar, install `libfuse2` because the AppImage runtime needs it:
+
+```bash
+sudo apt install libfuse2
+# then:
+chmod +x MQTTProbe.AppImage && ./MQTTProbe.AppImage
+```
+
+The Linux **zip** is a plain unpacked run and does not bundle those libraries, so install WebKitGTK instead:
 
 ```bash
 sudo apt install libwebkit2gtk-4.1-0   # Debian/Ubuntu
-# then:
-chmod +x MQTTProbe.AppImage && ./MQTTProbe.AppImage
 ```
 
 When the app starts, finish first-run setup, then connect to a broker.

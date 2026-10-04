@@ -8,15 +8,19 @@ Common problems and what to do about them.
 
 Windows SmartScreen may show a blue "Windows protected your PC" screen the first time you run the installer. Click **More info**, then **Run anyway**. This happens because the app is not yet widely downloaded; it does not mean the file is unsafe.
 
-**Linux AppImage fails to start (missing WebKit or FUSE)**
+**Linux AppImage fails to start (missing FUSE)**
 
-On Ubuntu 22.04 and similar, the AppImage needs `libwebkit2gtk-4.1-0` and `libfuse2`. Install them with:
+The AppImage bundles WebKit, GTK, and GStreamer, so the usual cause is a missing FUSE runtime rather than a missing WebKit. Install it with:
 
 ```bash
-sudo apt install libwebkit2gtk-4.1-0 libfuse2
+sudo apt install libfuse2
 ```
 
-On Ubuntu 24.04+, `libfuse2` may not be in the default repos. Install `libfuse2` from the universe repository or use the portable zip instead.
+On Ubuntu 24.04+, `libfuse2` may not be in the default repos. Enable the universe repository, or use the portable zip instead and install WebKitGTK yourself:
+
+```bash
+sudo apt install libwebkit2gtk-4.1-0
+```
 
 ## Connection
 
