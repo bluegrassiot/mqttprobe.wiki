@@ -10,9 +10,11 @@ You can install a desktop or Android build from GitHub Releases, run it in Docke
 
 - Connect to brokers with TLS and WebSocket when you need them
 - Browse topics, manage subscriptions, and publish messages
+- Exclude noisy topic filters so matching messages never reach the pipeline
 - Inspect Sparkplug B, JSON, MessagePack, and binary payloads
 - Use the Sparkplug Nodes view for topology, aliases, and rebirth
 - Emulate Sparkplug B edge nodes or plain MQTT publishers
+- Sign in with Keycloak, Authentik, or any OIDC provider on the web host
 - Deploy with Docker and a reverse proxy when you want team access
 
 For install options, see [Getting Started](01-Getting-Started).
@@ -23,12 +25,14 @@ Start with [Getting Started](01-Getting-Started) if you have not installed MQTTP
 
 - [Getting Started](01-Getting-Started): downloads, platforms, Docker, first-run setup, app updates
 - [Connection Setup](02-Connection-Setup): connections, TLS, WebSocket, subscriptions
+- [Topic Exclusions](10-Topic-Exclusions): ignoring noisy topic filters
 - [Security and Storage](08-Security-and-Storage): where data lives, how secrets are protected
 - [Sparkplug B Decode](03-Sparkplug-B-Decode): topics, payloads, Sparkplug Nodes view, rebirth
 - [Emulation](04-Emulation): Sparkplug B and generic emulators
 - [Docker Deployment](05-Docker-Deployment): Compose, TLS, reverse proxy, persistence
 - [Troubleshooting](06-Troubleshooting): common problems and fixes
 - [Development](07-Development): architecture, clone, build and test commands
+- [OIDC Authentication](09-OIDC-Authentication): web OIDC setup, Keycloak and Authentik recipes
 
 ## Source and support
 

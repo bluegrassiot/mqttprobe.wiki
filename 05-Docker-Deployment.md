@@ -189,6 +189,22 @@ docker compose -f docker-compose.mtls.yml up -d
 
 Ports 1883 and 9001 remain anonymous (no client cert) for comparison testing. Ports 8883 and 9002 require a valid client certificate signed by the lab CA.
 
+## OIDC labs (optional)
+
+The repository includes two optional Compose stacks for testing OIDC authentication locally. These are development and testing labs, not production deployment bundles.
+
+| Lab | Path | What it starts |
+|-----|------|---------------|
+| Keycloak | `deploy/keycloak/` | Keycloak in dev mode with a pre-imported realm, MQTTProbe, Caddy (local CA), and a CA init step. Identity provider on `keycloak.localhost:8443`, MQTTProbe on `localhost:5001`. |
+| Authentik | `deploy/authentik/` | Authentik server and worker, PostgreSQL, MQTTProbe, Caddy (local CA), and a CA init step. Identity provider on `authentik.localhost:9443`, MQTTProbe on `localhost:5001`. |
+
+Both labs configure MQTTProbe for OIDC through environment variables, so there is no `appsettings.json` to edit. Each has its own README with quick-start commands, smoke-test scripts, test credentials, CA trust steps, and cleanup:
+
+- [`deploy/keycloak/README.md`](https://github.com/bluegrassiot/mqttprobe/blob/main/deploy/keycloak/README.md)
+- [`deploy/authentik/README.md`](https://github.com/bluegrassiot/mqttprobe/blob/main/deploy/authentik/README.md)
+
+For the full OIDC configuration reference, the provider recipes, and how to point MQTTProbe at a real provider, see [OIDC Authentication](09-OIDC-Authentication).
+
 ## Common commands
 
 ```bash

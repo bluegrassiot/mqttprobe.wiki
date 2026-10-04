@@ -10,6 +10,7 @@ MQTTProbe encrypts broker passwords and certificate material at rest. Plaintext 
 | Broker passwords | Encrypted secret store (not in `appsettings.json`) |
 | Client certificate blobs | `certificates/cert-{id}.bin` under the data root (AES-256-GCM) |
 | Certificate envelope (AES key, stored PFX password) | Same secret store as passwords |
+| OIDC client secret | `appsettings.json` or an environment variable, depending on deployment |
 | Web Data Protection keys | `config/dp-keys/` |
 | Web secrets file | `config/secrets.dat` |
 | Desktop secrets | `secrets/` under the config root, plus an OS master key |
@@ -125,5 +126,7 @@ Never copy secrets to temp directories or commit them to source control.
 ## Related
 
 - [Connection Setup](02-Connection-Setup): connections, TLS, client certificates, subscriptions
+- [Topic Exclusions](10-Topic-Exclusions): ignoring noisy topic filters
 - [Docker Deployment](05-Docker-Deployment): volumes, Compose, reverse proxy
+- [OIDC Authentication](09-OIDC-Authentication): web sign-in, provider setup, session and token handling
 - [Troubleshooting](06-Troubleshooting): config and secrets recovery

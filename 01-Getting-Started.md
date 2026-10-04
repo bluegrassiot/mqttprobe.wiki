@@ -111,6 +111,14 @@ If MQTTProbe and the broker are on the same Docker network, set Host to the brok
 
 For TLS, WebSocket, and subscriptions, continue with [Connection Setup](02-Connection-Setup). For where data lives on each platform and how secrets are protected, see [Security and Storage](08-Security-and-Storage).
 
+### Signing in with an identity provider instead
+
+The web host (Docker and the self-hosted web binary) can use OpenID Connect instead of the local password, which suits shared or multi-user deployments. Set `Authentication:Mode` to `OIDC`, point it at your provider, and users sign in through Keycloak, Authentik, or any OIDC server. Access is granted by matching a claim in the ID token, so you control who gets in at the provider.
+
+Local mode and OIDC mode are independent. Switching to OIDC leaves any stored local password untouched, and switching back returns to it.
+
+Desktop and Android builds always use the local password. See [OIDC Authentication](09-OIDC-Authentication).
+
 ## Configuration
 
 Settings live in `config/appsettings.json`. Broker passwords are stored encrypted, not in plain text. See [Security and Storage](08-Security-and-Storage) for config paths on each platform and how secrets are protected.

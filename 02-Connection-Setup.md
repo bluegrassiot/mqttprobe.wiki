@@ -92,6 +92,8 @@ This tab controls which topic subscriptions are applied automatically when a con
 
 Below the toggle is a topic editor where you add the topics this connection should subscribe to on connect. Each entry has a topic filter and a QoS level (default QoS 1). You can add up to 500 topics. There are no hard-coded topic filters; add whatever your broker serves, including Sparkplug wildcards like `spBv1.0/#` if you want them.
 
+Under that editor is an **Excluded topics** panel for this connection's [topic exclusions](10-Topic-Exclusions). Exclusions are not affected by the auto-resubscribe toggle.
+
 When auto-resubscribe is off, the editor is disabled and on-connect subscriptions are not applied. An info message explains that you need to turn auto-resubscribe on before these topics take effect.
 
 If auto-resubscribe is on but the list is empty, no extra subscriptions are added on connect.
@@ -118,6 +120,8 @@ If MQTTProbe and the broker run in the same Docker network, set Host to the Comp
 - Subscribed topics are saved on the connection profile in `config/appsettings.json` (see [Security and Storage](08-Security-and-Storage) for where config lives on each platform).
 - When auto-resubscribe is on (it is by default), MQTTProbe reloads your saved topics after a reconnect. This is the same toggle shown in the [On connect](#on-connect) tab.
 
+Under the subscription list, the same panel carries an **Excluded topics** editor for the live session. It edits the active connection's [topic exclusions](10-Topic-Exclusions) and saves them to that connection profile. The editor is read-only for roles other than Admin and Operator.
+
 ## Validation
 
 Before connecting, MQTTProbe checks that:
@@ -126,5 +130,7 @@ Before connecting, MQTTProbe checks that:
 - Host is a valid hostname or IP address.
 - Port is between 1 and 65535.
 - Connect timeout is between 1 and 120 seconds.
+
+Topic filters used for subscriptions and exclusions are checked against the MQTT rules too: no blank entries, no null characters, at most 65,535 UTF-8 bytes, `+` only as a whole level, and `#` only as a whole final level.
 
 If anything is wrong, an error message appears in the connection dialog.

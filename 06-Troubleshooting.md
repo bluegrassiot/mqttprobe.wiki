@@ -46,6 +46,32 @@ Auto-resubscribe is a Settings toggle and is on by default. When it is on, MQTTP
 
 You can have up to 500 subscriptions per connection. Each subscription has its own QoS level; the default is QoS 1.
 
+## Topic exclusions
+
+**Messages are missing even though the subscription looks right**
+
+Check the connection's **Excluded topics** list, on the **On connect** tab of the connection dialog or under the subscription list in the **Subscriptions** tab. An exclusion drops matching messages before they are processed, and adding one also clears data already collected for those topics. See [Topic Exclusions](10-Topic-Exclusions).
+
+**"Invalid topic" when adding a subscription or exclusion**
+
+The filter breaks the MQTT rules: blank, contains a null character, longer than 65,535 UTF-8 bytes, `+` used as part of a level (`temp+`), or `#` used anywhere but as the final whole level (`a/#/b`).
+
+**"Exclude limit (500) reached"**
+
+The connection already has 500 exclusions. Remove one before adding another.
+
+**"Exclusion applied, but clearing existing topic data failed"**
+
+The filter is now active, but MQTTProbe could not delete the stored messages, chart buffers, or Sparkplug topology it already held for those topics. Check the log for the failing component, then remove and re-add the exclusion.
+
+**Sparkplug Nodes view emptied after adding an exclusion**
+
+Excluding a broad Sparkplug filter such as `spBv1.0/#` clears the topology for those topics, so nodes disappear from the view. Use a narrower filter.
+
+**Data did not come back after removing an exclusion**
+
+Removing an exclusion does not restore anything. Messages that arrived while it was active were never stored, and the cleared chart and topology data has to be rebuilt by new traffic. Reconnect if you need the broker to replay retained messages.
+
 ## Rate and performance
 
 MQTTProbe has configurable limits in **Settings** (the config keys use camelCase, like `performance.maxMessagesPerSecond`):
@@ -71,7 +97,7 @@ docker compose logs mqttprobe
 
 **Cannot connect from other machines on the LAN**
 
-Port 8080 alone is not enough for LAN access. MQTTProbe's authentication cookie is secure by default, so browsers only send it over HTTPS. Use the production Compose file with Caddy:
+Port 8080 alone is not enough for LAN access. In OIDC mode the session cookie is marked secure, so browsers only send it over HTTPS, and the OIDC callback itself refuses plain HTTP. Use the production Compose file with Caddy:
 
 ```bash
 cp .env.example .env
@@ -93,6 +119,40 @@ curl http://localhost:8080/health
 ```
 
 Docker uses this endpoint for container health checks. If it fails, check the container logs.
+
+## Authentication
+
+**Web host: sign in with an identity provider**
+
+Set `Authentication:Mode` to `OIDC` and configure the `Authentication:Oidc` section, then see [OIDC Authentication](09-OIDC-Authentication). In Docker those become environment variables such as `Authentication__Mode=OIDC`. Desktop and Android builds do not read this section; they always use the local password.
+
+**App will not start after enabling OIDC**
+
+The settings are validated at startup and each problem is logged on its own line. Common ones: `Authority is required in OIDC mode.`, `At least one AcceptedValue is required in OIDC mode.`, and `AllowedHosts must be configured (not wildcard) when PublicBaseUrl is not set in OIDC mode.` The full list is in [OIDC Authentication: Fail-fast rules](09-OIDC-Authentication#fail-fast-rules).
+
+**Signed in at the provider, but MQTTProbe shows Access Denied**
+
+The ID token's admission claim does not match `AcceptedValues`. Check the claim name's casing, the value's casing, and any leading slash: Keycloak's group mapper with **Full group path** on emits `/mqttprobe-admins`, while Authentik's `groups` claim emits `mqttprobe-admins`. Also confirm the claim is really in the ID token: MQTTProbe requests only the `openid` and `profile` scopes, so a mapping attached to any other scope never runs.
+
+**Login page says the identity provider is unavailable**
+
+MQTTProbe fetched the provider's discovery document before redirecting you, and could not reach it. Check that `Authority` resolves from the MQTTProbe host or container and that the provider's TLS certificate is trusted there.
+
+**Signed out of MQTTProbe but still signed in at the provider**
+
+The provider's discovery document could not be fetched, or it publishes no `end_session_endpoint`, so MQTTProbe cleared its own cookie and stopped there. The login page says so explicitly. Sign out at the provider directly, or fix discovery.
+
+**Users removed from the allowed group still have access**
+
+The OIDC session cookie has an absolute 8-hour lifetime with no sliding expiration. Removing someone from the group does not cut off an existing session. It ends at the next sign-in, sign-out, or provider back-channel logout.
+
+**Back-channel logout never arrives**
+
+The provider has to reach `/oidc/backchannel-logout` server to server. In Docker, register the in-network address (`http://mqttprobe:8080/oidc/backchannel-logout`) rather than a browser-facing one. Rejections are logged with a reason such as `invalid_signature`, `duplicate_token`, `token_too_old`, or `missing_session_claims`. See [OIDC Authentication: Provider-initiated logout](09-OIDC-Authentication#provider-initiated-logout).
+
+**"Too many login attempts. Please try again later."**
+
+Login POSTs are limited to 5 per minute per client IP. Wait a minute and try again.
 
 ## Config and secrets
 
