@@ -41,7 +41,7 @@ The Linux **zip** is a plain unpacked run and does not bundle those libraries, s
 sudo apt install libwebkit2gtk-4.1-0   # Debian/Ubuntu
 ```
 
-When the app starts, finish first-run setup, then connect to a broker.
+For desktop and Android apps, connect to a broker after launch. For Docker or the self-hosted web app, finish first-run setup in the browser, then connect to a broker.
 
 ## App updates
 
@@ -106,9 +106,9 @@ The port you publish does not matter here; only the host part of the address is 
 
 If MQTTProbe and the broker are on the same Docker network, set Host to the broker service name (for example `mosquitto`). You do not need to publish the broker port on the host for that path. See [Docker Deployment](05-Docker-Deployment) for TLS, LAN access, reverse proxies, and production Compose.
 
-## First-run setup
+## Web first-run setup
 
-1. Launch MQTTProbe (desktop, Android, Docker, or web).
+1. Launch MQTTProbe in Docker or run the self-hosted web build, then open it in a browser.
 2. On first launch you go to `/Setup`.
 3. Create an admin username and password.
 4. Open **Connections**, add a broker, and connect.
@@ -119,11 +119,11 @@ For TLS, WebSocket, and subscriptions, continue with [Connection Setup](02-Conne
 
 ### Signing in with an identity provider instead
 
-The web host (Docker and the self-hosted web binary) can use OpenID Connect instead of the local password, which suits shared or multi-user deployments. Set `Authentication:Mode` to `OIDC`, point it at your provider, and users sign in through Keycloak, Authentik, or any OIDC server. Access is granted by matching a claim in the ID token, so you control who gets in at the provider.
+Only the web-based app has app authentication. The web host (Docker and the self-hosted web binary) can use OpenID Connect instead of its local password, which suits shared or multi-user deployments. Set `Authentication:Mode` to `OIDC`, point it at your provider, and users sign in through Keycloak, Authentik, or any OIDC server. Access is granted by matching a claim in the ID token, so you control who gets in at the provider. Desktop and Android apps have no app authentication.
 
 Local mode and OIDC mode are independent. Switching to OIDC leaves any stored local password untouched, and switching back returns to it.
 
-Desktop and Android builds always use the local password. See [OIDC Authentication](09-OIDC-Authentication).
+See [OIDC Authentication](09-OIDC-Authentication) for the web host's sign-in options.
 
 ## Configuration
 

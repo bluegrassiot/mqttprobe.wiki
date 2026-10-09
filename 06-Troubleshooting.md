@@ -128,7 +128,7 @@ Docker uses this endpoint for container health checks. If it fails, check the co
 
 **Web host: sign in with an identity provider**
 
-Set `Authentication:Mode` to `OIDC` and configure the `Authentication:Oidc` section, then see [OIDC Authentication](09-OIDC-Authentication). In Docker those become environment variables such as `Authentication__Mode=OIDC`. Desktop and Android builds do not read this section; they always use the local password.
+Set `Authentication:Mode` to `OIDC` and configure the `Authentication:Oidc` section, then see [OIDC Authentication](09-OIDC-Authentication). In Docker those become environment variables such as `Authentication__Mode=OIDC`. App authentication is available only in the web-based app. Desktop and Android apps do not have app authentication.
 
 **App will not start after enabling OIDC**
 

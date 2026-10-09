@@ -36,7 +36,7 @@ Exclusions on the **On connect** tab are not affected by the **Auto-resubscribe 
 
 If the connection is not saved yet, save it first. Exclusions belong to a named connection profile.
 
-The exclusion editor is shown to the **Admin** and **Operator** roles. Everyone else sees the list read-only. In practice that is not much of a limit today: both a local sign-in and an admitted OIDC sign-in are granted **Admin**, so any signed-in user can manage exclusions.
+The exclusion editor is shown to the **Admin** and **Operator** roles. Everyone else sees the list read-only. In practice that is not much of a limit today: both a local web sign-in and an admitted OIDC sign-in are granted **Admin**, so any signed-in web user can manage exclusions.
 
 To add one, type a filter and press **Add** or Enter. There is a `$SYS/#` preset chip that fills the box for you.
 

@@ -2,13 +2,13 @@
 
 The MQTTProbe web host (self-hosted web binary and Docker) can sign users in through an OpenID Connect (OIDC) identity provider instead of a local password. mqttprobe reads one claim from the ID token and admits the user only when its value matches what you configured. There is no "allow everyone" fallback.
 
-OIDC is a web-host feature only. The Windows, macOS, Linux, and Android builds always use the local password described in [Getting Started: First-run setup](01-Getting-Started#first-run-setup).
+Authentication applies only to the web-based app. The Windows, macOS, Linux, and Android apps do not have app authentication. OIDC is one of the web host's sign-in options; the web host can also use the local password described in [Getting Started: First-run setup](01-Getting-Started#web-first-run-setup).
 
-## Choose a mode
+## Choose a web sign-in mode
 
 | Setting | Behavior |
 |---------|----------|
-| `Local` (default) | One admin account created at first run on `/Setup`. The login page takes a username and password. |
+| `Local` (default) | One web-host admin account created at first run on `/Setup`. The web login page takes a username and password. |
 | `OIDC` | The login page shows a single "Sign in with …" button and hands off to your provider. `/Setup` is skipped. |
 
 The mode value is case-insensitive: `OIDC`, `Oidc`, and `oidc` all work. Any other value stops the app at startup with `Unknown authentication mode '<value>'. Expected 'Local' or 'OIDC'.`
@@ -617,7 +617,7 @@ If the provider cannot reach the endpoint at all, nothing is logged by mqttprobe
 
 - [Security and Storage](08-Security-and-Storage): where secrets live and how they are encrypted
 - [Docker Deployment](05-Docker-Deployment): Compose, TLS, reverse proxy, and the OIDC labs
-- [Getting Started](01-Getting-Started): local-mode first-run setup
+- [Getting Started](01-Getting-Started): web-host local-mode first-run setup
 - [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html)
 - [OpenID Connect Back-Channel Logout](https://openid.net/specs/openid-connect-backchannel-1_0.html)
 - [Keycloak documentation](https://www.keycloak.org/docs/latest/)
