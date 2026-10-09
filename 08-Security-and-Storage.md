@@ -125,8 +125,7 @@ Never copy secrets to temp directories or commit them to source control.
 
 ## Related
 
-- [Connection Setup](02-Connection-Setup): connections, TLS, client certificates, subscriptions
-- [Topic Exclusions](10-Topic-Exclusions): ignoring noisy topic filters
+- [Connection Setup](02-Connection-Setup): connections, TLS, client certificates, subscriptions, and [topic exclusions](02-Connection-Setup#topic-exclusions)
 - [Docker Deployment](05-Docker-Deployment): volumes, Compose, reverse proxy
 - [OIDC Authentication](09-OIDC-Authentication): web sign-in, provider setup, session and token handling
 - [Troubleshooting](06-Troubleshooting): config and secrets recovery

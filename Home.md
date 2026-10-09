@@ -24,8 +24,7 @@ For install options, see [Getting Started](01-Getting-Started).
 Start with [Getting Started](01-Getting-Started) if you have not installed MQTTProbe yet.
 
 - [Getting Started](01-Getting-Started): downloads, platforms, Docker, first-run setup, app updates
-- [Connection Setup](02-Connection-Setup): connections, TLS, WebSocket, subscriptions
-- [Topic Exclusions](10-Topic-Exclusions): ignoring noisy topic filters
+- [Connection Setup](02-Connection-Setup): connections, TLS, WebSocket, subscriptions, topic exclusions
 - [Security and Storage](08-Security-and-Storage): where data lives, how secrets are protected
 - [Sparkplug B Decode](03-Sparkplug-B-Decode): topics, payloads, Sparkplug Nodes view, rebirth
 - [Emulation](04-Emulation): Sparkplug B and generic emulators

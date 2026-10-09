@@ -54,7 +54,7 @@ You can have up to 500 subscriptions per connection. Each subscription has its o
 
 **Messages are missing even though the subscription looks right**
 
-Check the connection's **Excluded topics** list, on the **On connect** tab of the connection dialog or under the subscription list in the **Subscriptions** tab. An exclusion drops matching messages before they are processed, and adding one also clears data already collected for those topics. See [Topic Exclusions](10-Topic-Exclusions).
+Check the connection's **Excluded topics** list, on the **On connect** tab of the connection dialog or under the subscription list in the **Subscriptions** tab. An exclusion drops matching messages before they are processed, and adding one also clears data already collected for those topics. See [Connection Setup: Topic exclusions](02-Connection-Setup#topic-exclusions).
 
 **"Invalid topic" when adding a subscription or exclusion**
 

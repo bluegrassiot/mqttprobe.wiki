@@ -92,7 +92,7 @@ This tab controls which topic subscriptions are applied automatically when a con
 
 Below the toggle is a topic editor where you add the topics this connection should subscribe to on connect. Each entry has a topic filter and a QoS level (default QoS 1). You can add up to 500 topics. There are no hard-coded topic filters; add whatever your broker serves, including Sparkplug wildcards like `spBv1.0/#` if you want them.
 
-Under that editor is an **Excluded topics** panel for this connection's [topic exclusions](10-Topic-Exclusions). Exclusions are not affected by the auto-resubscribe toggle.
+Under that editor is an **Excluded topics** panel for this connection's [topic exclusions](02-Connection-Setup#topic-exclusions). Exclusions are not affected by the auto-resubscribe toggle.
 
 When auto-resubscribe is off, the editor is disabled and on-connect subscriptions are not applied. An info message explains that you need to turn auto-resubscribe on before these topics take effect.
 
@@ -120,7 +120,94 @@ If MQTTProbe and the broker run in the same Docker network, set Host to the Comp
 - Subscribed topics are saved on the connection profile in `config/appsettings.json` (see [Security and Storage](08-Security-and-Storage) for where config lives on each platform).
 - When auto-resubscribe is on (it is by default), MQTTProbe reloads your saved topics after a reconnect. This is the same toggle shown in the [On connect](#on-connect) tab.
 
-Under the subscription list, the same panel carries an **Excluded topics** editor for the live session. It edits the active connection's [topic exclusions](10-Topic-Exclusions) and saves them to that connection profile. The editor is read-only for roles other than Admin and Operator.
+Under the subscription list, the same panel carries an **Excluded topics** editor for the live session. It edits the active connection's [topic exclusions](#topic-exclusions) and saves them to that connection profile.
+
+### Topic exclusions
+
+An exclusion tells MQTTProbe to ignore matching topics. Matching messages are dropped before payload decoding, storage, Sparkplug topology updates, or chart updates. Adding an exclusion also clears data MQTTProbe already holds for those topics.
+
+Use exclusions to quiet noisy broker trees such as `$SYS/#`, or to keep a high-volume telemetry family out of your message list and charts.
+
+Exclusions apply to every subscription that would receive matching messages. They do not change what the broker sends or reduce network traffic: MQTTProbe stays subscribed and discards those messages on arrival. Excluded messages have their own **Messages excluded** counter in the shell bar's metrics panel, separate from **Messages processed** and **Messages dropped**.
+
+#### Where to manage exclusions
+
+Both **Excluded topics** panels edit the same list saved with the connection profile:
+
+| Location | Scope |
+|----------|-------|
+| **Connections** > connection dialog > **On connect** tab | Saved on the connection profile and applied whenever it is active. |
+| **Subscriptions** tab | Edits the active connection's list and saves changes straight to its profile. |
+
+Each panel has a count, a topic box, an **Add** button, and a table with multi-select **Remove**. It expands automatically when it contains entries. Exclusions on the **On connect** tab are not affected by **Auto-resubscribe on connect**; they belong to the connection, not the on-connect subscription list.
+
+Save a new connection before adding exclusions. The editor is available to **Admin** and **Operator** roles; other roles can view the list but cannot edit it. Local web sign-ins and admitted OIDC sign-ins are currently granted **Admin**.
+
+Type a filter and press **Add** or Enter. The `$SYS/#` preset chip fills in that filter for you.
+
+#### Filter syntax
+
+Exclusions use the same topic-filter syntax as subscriptions:
+
+| Filter | Matches |
+|--------|---------|
+| `spBv1.0/GB/Temperature` | That exact topic. |
+| `spBv1.0/+/+/cmdstat` | `cmdstat` two levels below `spBv1.0`. |
+| `$SYS/#` | Everything under `$SYS`. |
+| `spBv1.0/GB/#` | Everything below that group. |
+| `#` | Every topic. Use it to silence a connection while you work. |
+
+`+` matches exactly one topic level. `#` matches the level it sits on and everything below it.
+
+#### Limits and validation
+
+| Rule | Detail |
+|------|--------|
+| Maximum entries | 500 per connection. |
+| Maximum length | 65,535 **UTF-8 bytes**, not characters. Multi-byte characters count for more than one byte. |
+| Blank entries | Rejected. |
+| Null characters | Rejected anywhere in the filter. |
+| `#` placement | Only as a whole level, and only as the last level. `a/#/b` is invalid. |
+| `+` placement | Only as a whole level. `temp+` is invalid. |
+| Duplicates | Rejected. Matching is exact and case-sensitive. |
+
+These same rules apply to subscriptions. You may see these messages:
+
+| Message | Meaning |
+|---------|---------|
+| `Invalid topic` or `Invalid topic exclusion` | The filter failed syntax or length validation. |
+| `Already excluded: <filter>` | That exact filter is already in the list. |
+| `Exclude limit (500) reached` or `Topic exclusion limit (500) reached` | The list is full. Remove an entry first. |
+| `Failed to save topic exclusions` | The connection profile could not be written, so the change was not applied. |
+| `Exclusion applied, but clearing existing topic data failed` | The filter is active, but some stored data could not be removed. |
+| `Topic exclusion was removed before its existing data was cleared` | You removed the filter while cleanup was waiting on an in-flight message. |
+| `Active connection changed; topic exclusion was not applied` | The active connection changed while the edit was being saved. |
+
+#### Adding an exclusion clears existing data
+
+Adding a filter immediately deletes data MQTTProbe already holds for matching topics:
+
+- Stored messages on those topics.
+- Sparkplug B topology entries for those topics.
+- Chart buffers for series pointing at those topics, and the discovered-field list for those topics.
+
+Chart definitions are kept. A chart configured for an excluded topic goes flat rather than disappearing, and starts filling again if you remove the exclusion. Because Sparkplug topology is cleared too, a broad filter such as `spBv1.0/#` empties the **Sparkplug Nodes** view. Prefer a narrower filter, such as one family under a node.
+
+An in-flight message that arrived just before you added an exclusion is still processed. Cleanup waits for it to finish, then clears the result, so data handled under the old rules does not remain. If you remove an exclusion while cleanup is waiting, cleanup finishes without clearing data.
+
+Removing an exclusion does not restore anything. Messages that arrived while it was active were never stored; new messages resume processing once it is removed. Chart and topology data must be rebuilt from new traffic. If you need the broker to resend retained messages, reconnect.
+
+#### Sparkplug and emulation
+
+Exclusions filter what MQTTProbe receives. They do not stop emulators from publishing, and traffic published by an MQTTProbe emulator can be excluded like any other traffic. If Sparkplug data is not arriving, check whether its topics are excluded.
+
+#### Persistence
+
+Exclusions are stored per connection profile, alongside its subscriptions, in `config/appsettings.json`. See [Security and Storage](08-Security-and-Storage) for where that file lives on each platform. They survive restarts and are reapplied whenever the connection becomes active. When loading, MQTTProbe keeps the first 500 valid entries and ignores the rest, so a hand-edited file with more than 500 exclusions loads a truncated list.
+
+Switching connections replaces the active exclusion list with that connection's list. Reconnecting reloads the current connection's exclusions.
+
+For related information, see [Sparkplug B Decode](03-Sparkplug-B-Decode), [Security and Storage](08-Security-and-Storage), and [Troubleshooting](06-Troubleshooting).
 
 ## Validation
 
