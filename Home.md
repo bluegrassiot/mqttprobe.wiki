@@ -14,6 +14,7 @@ You can install a desktop or Android build from GitHub Releases, run it in Docke
 - Inspect Sparkplug B, JSON, MessagePack, and binary payloads
 - Use the Sparkplug Nodes view for topology, aliases, and rebirth
 - Emulate Sparkplug B edge nodes or plain MQTT publishers
+- Extend decoding with plugins for Protobuf schemas or your own payload formats
 - Sign in with Keycloak, Authentik, or any OIDC provider on the web host
 - Deploy with Docker and a reverse proxy when you want team access
 
@@ -28,6 +29,7 @@ Start with [Getting Started](01-Getting-Started) if you have not installed MQTTP
 - [Security and Storage](08-Security-and-Storage): where data lives, how secrets are protected
 - [Sparkplug B Decode](03-Sparkplug-B-Decode): topics, payloads, Sparkplug Nodes view, rebirth
 - [Emulation](04-Emulation): Sparkplug B and generic emulators
+- [Plugins](11-Plugins): Protobuf schemas, ChirpStack decode, custom format plugins
 - [Docker Deployment](05-Docker-Deployment): Compose, TLS, reverse proxy, persistence
 - [Troubleshooting](06-Troubleshooting): common problems and fixes
 - [Development](07-Development): architecture, clone, build and test commands

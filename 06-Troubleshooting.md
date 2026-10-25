@@ -206,7 +206,7 @@ In Docker, plugins live in the `mqttprobe-plugins` volume at `/app/Plugins`. Rem
 
 The plugin system failed to initialize entirely. MQTTProbe continues with built-in payload formats (JSON, raw hex, Sparkplug B). Check the logs for the underlying exception. This usually means a plugin DLL could not be loaded or a dependency is missing.
 
-See **Settings > Plugins** for the install UI and plugin inventory.
+See **Settings > Plugins** for the install UI. [Plugins](11-Plugins) covers package layout, activation, and the ChirpStack example.
 
 ## Sparkplug B
 

@@ -74,6 +74,10 @@ dotnet run --project benchmarks/MqttProbe.Benchmarks -c Release -- publish --cou
 
 For the full list of options, see [benchmarks/MqttProbe.Benchmarks/README.md](https://github.com/bluegrassiot/mqttprobe/blob/main/benchmarks/MqttProbe.Benchmarks/README.md).
 
+## Plugin samples
+
+Two samples show the package layouts: `samples/protobuf/chirpstack` is a Protobuf schema package, and `samples/CustomDemoPlugin` is a code plugin with a detector and decoder. See [Plugins](11-Plugins) for building, packaging, and installing them.
+
 ## Common commands
 
 Run the test suite:

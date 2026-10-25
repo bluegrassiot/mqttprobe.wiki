@@ -14,7 +14,7 @@ MQTTProbe encrypts broker passwords and certificate material at rest. Plaintext 
 | Web Data Protection keys | `config/dp-keys/` |
 | Web secrets file | `config/secrets.dat` |
 | Desktop secrets | `secrets/` under the config root, plus an OS master key |
-| Plugins | Host-specific (see below) |
+| Plugins | Host-specific (see [Plugins](11-Plugins)) |
 
 ## Where your data lives
 
@@ -127,5 +127,6 @@ Never copy secrets to temp directories or commit them to source control.
 
 - [Connection Setup](02-Connection-Setup): connections, TLS, client certificates, subscriptions, and [topic exclusions](02-Connection-Setup#topic-exclusions)
 - [Docker Deployment](05-Docker-Deployment): volumes, Compose, reverse proxy
+- [Plugins](11-Plugins): plugin folders, activation, and trust
 - [OIDC Authentication](09-OIDC-Authentication): web sign-in, provider setup, session and token handling
 - [Troubleshooting](06-Troubleshooting): config and secrets recovery
