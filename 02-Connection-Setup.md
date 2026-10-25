@@ -207,7 +207,7 @@ Exclusions are stored per connection profile, alongside its subscriptions, in `c
 
 Switching connections replaces the active exclusion list with that connection's list. Reconnecting reloads the current connection's exclusions.
 
-For related information, see [Sparkplug B Decode](03-Sparkplug-B-Decode), [Security and Storage](08-Security-and-Storage), and [Troubleshooting](06-Troubleshooting).
+For related information, see [Message Decoding](03-Message-Decoding), [Security and Storage](08-Security-and-Storage), and [Troubleshooting](06-Troubleshooting).
 
 ## Validation
 

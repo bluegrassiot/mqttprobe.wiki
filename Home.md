@@ -27,7 +27,8 @@ Start with [Getting Started](01-Getting-Started) if you have not installed MQTTP
 - [Getting Started](01-Getting-Started): downloads, platforms, Docker, first-run setup, app updates
 - [Connection Setup](02-Connection-Setup): connections, TLS, WebSocket, subscriptions, topic exclusions
 - [Security and Storage](08-Security-and-Storage): where data lives, how secrets are protected
-- [Sparkplug B Decode](03-Sparkplug-B-Decode): topics, payloads, Sparkplug Nodes view, rebirth
+- [Message Decoding](03-Message-Decoding): built-in formats, Sparkplug B payloads, plugins for Protobuf and custom formats
+- [Sparkplug Nodes View](12-Sparkplug-Nodes-View): topology, metrics, status, rebirth and reboot
 - [Emulation](04-Emulation): Sparkplug B and generic emulators
 - [Plugins](11-Plugins): Protobuf schemas, ChirpStack decode, custom format plugins
 - [Docker Deployment](05-Docker-Deployment): Compose, TLS, reverse proxy, persistence

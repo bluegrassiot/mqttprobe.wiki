@@ -212,11 +212,11 @@ See **Settings > Plugins** for the install UI. [Plugins](11-Plugins) covers pack
 
 **Node shows Stale status**
 
-Stale means the node has received data (NDATA or DDATA) but never sent an NBIRTH. A **Request Rebirth** button appears for stale nodes. Clicking it publishes an NCMD to `spBv1.0/{groupId}/NCMD/{nodeId}` with the `Node Control/Rebirth` metric set to true. MQTTProbe also auto-requests rebirth when data arrives for a node that is not Online, with a 30-second cooldown between auto requests.
+Stale means the node has received data (NDATA or DDATA) but not an NBIRTH. **Request rebirth** is available for any node from the node header, not just stale ones, and publishes an NCMD to `spBv1.0/{groupId}/NCMD/{nodeId}` with the `Node Control/Rebirth` metric set to true. Automatic rebirth is off by default. When enabled in **Settings > Sparkplug**, MQTTProbe requests births for nodes without one and for unresolved sequence gaps, with a configurable cooldown that defaults to 30 seconds. See [Sparkplug Nodes View](12-Sparkplug-Nodes-View) for the controls and settings.
 
 **Malformed protobuf errors in the log**
 
-Messages on `spBv1.0/` topics that are not valid Sparkplug B protobuf will be logged as processing errors. Verify the publisher is sending correctly encoded payloads. See [Sparkplug B Decode](03-Sparkplug-B-Decode) for topic format details.
+Messages on `spBv1.0/` topics that are not valid Sparkplug B protobuf will be logged as processing errors. Verify the publisher is sending correctly encoded payloads. See [Message Decoding](03-Message-Decoding) for topic format details.
 
 ## Emulation
 
