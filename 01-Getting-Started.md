@@ -7,11 +7,11 @@ MQTTProbe is an MQTT monitoring and testing tool. You can browse live topics, in
 | Platform | How it runs |
 |----------|-------------|
 | Windows desktop | Installer / portable from Releases (in-app updates on installer) |
-| macOS | Installer `.pkg` / portable from Releases (signed and notarized, in-app updates on installer) |
+| macOS | App Store, or installer `.pkg` / portable from Releases (signed and notarized, in-app updates on installer) |
+| iPhone / iPad | App Store |
 | Linux desktop | AppImage / portable from Releases (in-app updates on AppImage install) |
 | Android | APK from Releases (sideload) |
-| iOS | Not available yet |
-| Docker | Compose + Docker Hub image `bluegrassiot/mqttprobe` |
+| Docker | Compose + Docker Hub image `bluegrassiot/mqttprobe` for `linux/amd64` and `linux/arm64` |
 | Web (self-hosted) | Prebuilt web binaries on Releases |
 
 ## Quick start: download (recommended)
@@ -21,11 +21,12 @@ For most people, the quickest path is to grab a release and run it. You do not n
 | Platform | Recommended artifact | Notes |
 |----------|----------------------|-------|
 | Windows | [MQTTProbe-win-Setup.exe](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe-win-Setup.exe) | Per-user, auto-update. SmartScreen may warn you: use More info, then Run anyway. |
-| macOS | [MQTTProbe-osx-Setup.pkg](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe-osx-Setup.pkg) | Signed and notarized, auto-update, installs to Applications. |
+| macOS | [App Store](https://apps.apple.com/us/app/mqttprobe-mqtt-client/id6822484688) | macOS 14+. The standalone [`.pkg`](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe-osx-Setup.pkg) is still on Releases: signed and notarized, auto-update, installs to Applications. |
+| iPhone / iPad | [App Store](https://apps.apple.com/us/app/mqttprobe-mqtt-client/id6822484688) | iOS 15+ and iPadOS 15+. |
 | Linux | [MQTTProbe.AppImage](https://github.com/bluegrassiot/mqttprobe/releases/latest/download/MQTTProbe.AppImage) | `chmod +x` and run. WebKit and GTK are bundled; needs `libfuse2` on Ubuntu 22.04+. |
 | Android | [APK on latest release](https://github.com/bluegrassiot/mqttprobe/releases/latest) | `mqttprobe-android-*.apk`. Sideload; allow unknown apps if prompted. |
 
-Portable zips and web self-host builds are on the [latest release page](https://github.com/bluegrassiot/mqttprobe/releases/latest).
+Portable zips and web self-host builds are on the [latest release page](https://github.com/bluegrassiot/mqttprobe/releases/latest). On Apple devices the App Store is the simplest route; the macOS `.pkg` and `MQTTProbe-osx-Portable.zip` stay on Releases if you would rather install without the App Store.
 
 The AppImage bundles WebKit, GTK, and GStreamer, so there is nothing to install first. On Ubuntu 22.04 and similar, install `libfuse2` because the AppImage runtime needs it:
 
@@ -41,7 +42,7 @@ The Linux **zip** is a plain unpacked run and does not bundle those libraries, s
 sudo apt install libwebkit2gtk-4.1-0   # Debian/Ubuntu
 ```
 
-For desktop and Android apps, connect to a broker after launch. For Docker or the self-hosted web app, finish first-run setup in the browser, then connect to a broker.
+For the desktop, Android, and iOS apps, connect to a broker after launch. For Docker or the self-hosted web app, finish first-run setup in the browser, then connect to a broker.
 
 ## App updates
 
@@ -51,7 +52,7 @@ Installed desktop builds can check GitHub Releases and update themselves. This a
 - macOS: `MQTTProbe-osx-Setup.pkg`
 - Linux: `MQTTProbe.AppImage` (when installed via the release packaging that enables updates)
 
-Portable zips, Docker, the self-hosted web binary, and Android do not use in-app updates. Install a newer release yourself for those.
+Portable zips, Docker, the self-hosted web binary, and Android do not use in-app updates. Install a newer release yourself for those. App Store builds on iPhone, iPad, and Mac update through the App Store.
 
 ### When an update is available
 
@@ -119,7 +120,7 @@ For TLS, WebSocket, and subscriptions, continue with [Connection Setup](02-Conne
 
 ### Signing in with an identity provider instead
 
-Only the web-based app has app authentication. The web host (Docker and the self-hosted web binary) can use OpenID Connect instead of its local password, which suits shared or multi-user deployments. Set `Authentication:Mode` to `OIDC`, point it at your provider, and users sign in through Keycloak, Authentik, or any OIDC server. Access is granted by matching a claim in the ID token, so you control who gets in at the provider. Desktop and Android apps have no app authentication.
+Only the web-based app has app authentication. The web host (Docker and the self-hosted web binary) can use OpenID Connect instead of its local password, which suits shared or multi-user deployments. Set `Authentication:Mode` to `OIDC`, point it at your provider, and users sign in through Keycloak, Authentik, or any OIDC server. Access is granted by matching a claim in the ID token, so you control who gets in at the provider. Desktop, Android, and iOS apps have no app authentication.
 
 Local mode and OIDC mode are independent. Switching to OIDC leaves any stored local password untouched, and switching back returns to it.
 

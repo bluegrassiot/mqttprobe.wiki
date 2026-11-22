@@ -132,14 +132,15 @@ Exclusions apply to every subscription that would receive matching messages. The
 
 #### Where to manage exclusions
 
-Both **Excluded topics** panels edit the same list saved with the connection profile:
+The **Excluded topics** panels and the Browser's **Exclude topics** action edit the same list saved with the connection profile:
 
 | Location | Scope |
 |----------|-------|
 | **Connections** > connection dialog > **On connect** tab | Saved on the connection profile and applied whenever it is active. |
 | **Subscriptions** tab | Edits the active connection's list and saves changes straight to its profile. |
+| **Browser** > topic selection toolbar > **Exclude topics** | Excludes the selected branches. See [Message Browser](10-Message-Browser#exclude-selected-topics). |
 
-Each panel has a count, a topic box, an **Add** button, and a table with multi-select **Remove**. It expands automatically when it contains entries. Exclusions on the **On connect** tab are not affected by **Auto-resubscribe on connect**; they belong to the connection, not the on-connect subscription list.
+Each **Excluded topics** panel has a count, a topic box, an **Add** button, and a table with multi-select **Remove**. It expands automatically when it contains entries. Exclusions on the **On connect** tab are not affected by **Auto-resubscribe on connect**; they belong to the connection, not the on-connect subscription list.
 
 Save a new connection before adding exclusions. The editor is available to **Admin** and **Operator** roles; other roles can view the list but cannot edit it. Local web sign-ins and admitted OIDC sign-ins are currently granted **Admin**.
 

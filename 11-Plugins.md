@@ -58,7 +58,7 @@ The repo includes a ready Protobuf schema package for ChirpStack v4. It covers a
 
 [samples/protobuf/chirpstack](https://github.com/bluegrassiot/mqttprobe/tree/main/samples/protobuf/chirpstack)
 
-If you have a plugin `.zip` already, install it directly from **Settings > Plugins > Install plugin**. To build the zip from a clone, run this from the repo root:
+Download the [prebuilt ChirpStack package](https://github.com/bluegrassiot/mqttprobe/releases/download/v1.1.1/chirpstack-1.0.2.zip) and install it from **Settings > Plugins**. To build the zip from a clone instead, run this from the repo root:
 
 ```bash
 python scripts/packaging/pack-plugin.py samples/protobuf/chirpstack

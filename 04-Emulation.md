@@ -23,14 +23,18 @@ When running, it publishes:
 - **NDATA** and **DDATA** on the publish interval
 - **NDEATH** when you stop it
 
-It also reports node-level health metrics like CPU, heap usage, thread count, uptime, publisher count, and publish cycle count. The emulated node responds to rebirth commands while running, and you can turn on **Use metric aliases** in the node config to have it use the Sparkplug B alias mechanism.
+It also reports node-level health metrics like CPU, heap usage, thread count, uptime, publisher count, and publish cycle count.
 
-### Generic
+While running, the emulated node answers node and device rebirth commands. A node rebirth republishes the NBIRTH and each DBIRTH in the same session with the same `bdSeq`, without sending an NDEATH first. A device rebirth republishes only that device's DBIRTH. The node must be connected to answer. You can send both commands from the [Sparkplug Nodes view](12-Sparkplug-Nodes-View).
+
+Turn on **Use Metric Aliases** in the node config to have data messages carry alias numbers while birth messages keep the metric names.
+
+### Generic MQTT
 
 A generic node publishes through the same MQTT client the browser uses (the shared managed connection). It supports three payload formats:
 
 - **JSON:** One message per device, with all metrics in the payload.
-- **PlainText:** One message per metric.
+- **Plain text:** One message per metric.
 - **Hex:** One message per metric, hex-encoded.
 
 The topic template uses tokens: `{group}`, `{node}`, `{device}`, `{metric}`. The default is `{group}/{node}/{device}/{metric}`. For JSON format, the `{metric}` segment is dropped from the topic path since the metric names are already inside the payload.
@@ -43,12 +47,12 @@ Generic nodes publish at QoS 0 with no retain.
 
 | Setting | Description |
 |---------|-------------|
-| Type | `SparkplugB` or `Generic` |
-| Group ID | Sparkplug B group identifier |
-| Node ID | Sparkplug B node identifier |
-| Payload Format | Generic only: `Json`, `PlainText`, or `Hex` |
-| Topic Template | Generic only: topic path with `{group}`, `{node}`, `{device}`, `{metric}` tokens |
-| Use metric aliases | Sparkplug B only: include alias numbers in birth messages |
+| Type | `Sparkplug B` or `Generic MQTT` |
+| Group ID | Group identifier, used by Sparkplug B and the `{group}` token |
+| Node ID | Node identifier, used by Sparkplug B and the `{node}` token |
+| Payload format | Generic only: `JSON`, `Plain text`, or `Hex` |
+| Topic template | Generic only: topic path with `{group}`, `{node}`, `{device}`, `{metric}` tokens |
+| Use Metric Aliases | Sparkplug B only: data messages use aliases, birth messages keep names |
 
 ### Device settings
 
@@ -61,51 +65,54 @@ Generic nodes publish at QoS 0 with no retain.
 | Setting | Description |
 |---------|-------------|
 | Name | Metric name |
-| Value Type | `Double`, `Int64`, or `Boolean` |
-| Waveform | How the value changes over time (see below) |
+| Type | `Double`, `Int64`, or `Boolean` |
+| Generator | How the value changes over time (see below) |
 
 ## Waveforms
 
-| Waveform | What it does |
-|----------|--------------|
+The Generator field selects a waveform.
+
+| Generator | What it does |
+|-----------|--------------|
 | Sine | Smooth wave between Min and Max over a period. |
 | Ramp | Linear ramp from Min to Max and back. |
-| RandomWalk | Drifts randomly by Step Amplitude, stays within Min and Max. |
+| Random walk | Drifts randomly by Step amplitude, stays within Min and Max. |
 | Constant | Holds a fixed value. |
-| FixedBoolean | Always true or always false. |
+| Fixed | Always true or always false. |
 | Toggle | Flips between true and false each cycle. |
-| RandomBoolean | Random true or false based on a probability. |
+| Random | Random true or false based on True probability. |
 
-Common waveform settings: Min, Max, PeriodSeconds, StepAmplitude, ConstantValue, BooleanValue, TrueProbability. Not every waveform uses all of them.
+Common generator settings: Min, Max, Period (s), Step amplitude, Value, and True probability. Not every generator uses all of them.
 
 ## Publish interval
 
 The publish interval controls how often each node sends data. The default is **500 ms** and the minimum is **50 ms**.
 
-When the projected message rate goes above roughly **200 messages per second**, MQTTProbe shows a high-throughput warning. The rate depends on the node type:
+When the projected message rate reaches **200 messages per second or more**, MQTTProbe shows a high-throughput warning. The interval is disabled while emulation is running, so stop it before you change the interval. The rate depends on the node type:
 
 - **Sparkplug B:** 1 (node metrics) plus the number of devices that have metrics, per tick.
 - **Generic JSON:** Number of devices that have metrics, per tick.
-- **Generic PlainText or Hex:** Total metric count across all devices, per tick.
+- **Generic plain text or hex:** Total metric count across all devices, per tick.
 
 Birth and death messages are not part of the steady-state rate projection.
 
 ## Managing nodes
 
-- **Add Node:** Creates a new node with default settings. Edit it to add devices and metrics.
+- **Filter:** Limits the node list by Node ID or Group ID.
+- **Add Node:** Creates a new node with a default device and metric. Edit it to add more devices and metrics.
 - **Duplicate:** Copies an existing node (up to 50 copies in one operation). Useful when you want several similar emulators.
-- **Remove:** Deletes a single node.
-- **Remove All:** Clears every node from the emulator.
+- **Delete:** Deletes a single node.
+- **Remove All:** Clears every node from the emulator after confirmation.
 
-Config is saved with the connection, so it comes back the next time you use that connection.
+The Start and Stop buttons run and stop all configured nodes. Config is saved with the connection, so it comes back the next time you use that connection.
 
 ## Example: temperature sensor
 
 Here is a quick Sparkplug B setup:
 
-1. Click **Add Node**. Set Type to `SparkplugB`, Group ID to `Sparkplugs`, Node ID to `SensorNode1`.
-2. Add a device with Device ID `TemperatureSensor`.
-3. Add a metric named `Temperature`. Set Value Type to `Double`, Waveform to `Sine`, Min to `60`, Max to `80`, Period to `10`.
+1. Click **Add Node**. Set Type to `Sparkplug B`, Group ID to `Sparkplugs`, Node ID to `SensorNode1`.
+2. Set the default device's Device ID to `TemperatureSensor`, or add a device with that ID.
+3. Rename the default metric or add one named `Temperature`. Set Type to `Double`, Generator to `Sine`, Min to `60`, Max to `80`, and Period (s) to `10`.
 4. Click **Start**.
 
 You will see NBIRTH, DBIRTH, and NDATA messages in the message browser. The Sparkplug Nodes view will show your emulated node with live temperature data.

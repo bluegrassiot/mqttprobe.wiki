@@ -1,6 +1,6 @@
 # Message Decoding
 
-Inspect JSON, XML, MessagePack, Sparkplug B, text, and binary payloads in MQTTProbe. Schema packages and custom plugins add decoding for more formats.
+Inspect JSON, XML, MessagePack, CBOR, Sparkplug B, text, and binary payloads in MQTTProbe. Schema packages and custom plugins add decoding for more formats.
 
 MQTTProbe detects the format automatically when a message arrives. Detectors are tried in priority order, and the first one whose decoder succeeds wins. If a detector matches but its decoder cannot read the payload, the next detector is tried.
 
@@ -14,6 +14,7 @@ The table is in default priority order.
 | Sparkplug B | Parsed Sparkplug payload with metric names, aliases, timestamps, and values. Only used on topics that start with `spBv1.0`. |
 | Protobuf | Fields from the schema mapped to that topic. Only active when a schema package is loaded and matches. Not used on `spBv1.0` topics. |
 | MessagePack | Maps and arrays decoded into a tree. |
+| CBOR | Maps, arrays, and scalars converted to JSON. Objects and arrays expand as a tree. |
 | Binary | Hex, for payloads that are not valid UTF-8. |
 | JSON | Objects and arrays, shown as a tree when the payload is valid JSON. |
 | XML | Pretty-printed text when the payload is valid XML. |
@@ -21,13 +22,31 @@ The table is in default priority order.
 | Base64 text | A valid Base64 string of at least 16 characters and a length that is a multiple of 4 is read as bytes, then shown the same way. |
 | Plain text | Any other UTF-8 payload, shown as it arrived. |
 
-Sparkplug B sits above Protobuf, which sits above MessagePack. JSON detection looks for surrounding braces or brackets and only renders a tree when the content parses. MessagePack only accepts maps and arrays, so other values fall through. A plugin detector can register at whatever priority it needs, including above the built-in formats.
+JSON detection looks for surrounding braces or brackets and only renders a tree when the content parses. MessagePack only accepts maps and arrays, so other values fall through. An empty map is valid in both MessagePack and CBOR and is read as MessagePack because it is tried first. A plugin detector can register at whatever priority it needs, including above the built-in formats.
 
 ## Protobuf and plugins
 
 Protobuf is not decoded out of the box. Install a `protobuf-schemas` package that maps topic patterns to message types, then messages on those topics decode against the schema. Without a matching mapping the Protobuf detector steps aside and the payload lands in a later format, usually binary or plain text. Updating a package affects new messages only; stored messages keep the decoding they arrived with.
 
 Plugins can add detectors and decoders for custom payload formats. See [Plugins](11-Plugins) for schema packages, the ChirpStack example, and platform details.
+
+## CBOR payloads
+
+CBOR is a binary format with JSON's data model plus a few types of its own. MQTTProbe converts each payload to JSON and shows it in the payload tree. Maps with text keys become objects, arrays become arrays, and scalars become JSON values.
+
+Some values need a representation JSON does not have:
+
+- Byte strings are shown Base64 encoded.
+- Tags 0 and 1, which carry dates, become ISO 8601 strings when the value is a valid date.
+- Tags 4 and 5, decimal and big float, are shown as numbers when they fit. Otherwise you get an object with `tag`, `exponent`, and `mantissa`.
+- Other tags keep both parts, as in `{"tag":100,"value":"x"}`. The self-described tag 55799 is unwrapped.
+- A map with non-text keys, or with repeated keys, is shown as an entries list so nothing is lost: `{"$cbor":"map","entries":[[1,"a"]]}`.
+- `undefined` and simple values are marked, for example `{"$cbor":"undefined"}` and `{"$cbor":"simple","value":16}`.
+- Non-finite floats appear as the strings `"NaN"`, `"Infinity"`, and `"-Infinity"`.
+
+Detection needs the whole payload to be one valid CBOR item. A payload that is valid printable UTF-8 text, or a single empty byte string, is not treated as CBOR. A payload that starts with a CBOR text string is not detected as CBOR either.
+
+If a payload passes detection but cannot be converted, the view shows hex instead of another format. This happens with very deep nesting or very large content. Conversion stops at 60 levels of CBOR nesting, one million items, 100,000 map entries, or 4,000,000 characters of JSON output.
 
 ## Sparkplug B payloads
 

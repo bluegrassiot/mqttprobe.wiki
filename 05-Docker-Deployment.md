@@ -1,6 +1,6 @@
 # Docker Deployment
 
-MQTTProbe has an official Docker image on Docker Hub. Use Docker when you want MQTTProbe on a server, for shared team access, or alongside other containers.
+MQTTProbe has an official Docker image on Docker Hub, published for both `linux/amd64` and `linux/arm64`. Use Docker when you want MQTTProbe on a server, for shared team access, or alongside other containers.
 
 ## Compose files
 
@@ -259,3 +259,5 @@ curl http://localhost:8080/health
 ## Image details
 
 The image is based on `mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.23` (roughly 130 MB). It runs as a non-root user (`appuser`, uid 1000) and uses a multi-stage build.
+
+The `latest` tag includes both architectures. Docker picks `linux/amd64` or `linux/arm64` automatically, so x86-64 and ARM64 hosts can use the same command. Use a version tag instead of `latest` if you want to stay on a known build.
